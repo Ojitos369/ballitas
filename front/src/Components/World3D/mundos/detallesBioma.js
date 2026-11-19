@@ -76,6 +76,9 @@ export function getDetalleMat() {
           diffuseColor.rgb = mix(diffuseColor.rgb, vTonoB.rgb, step(0.5, vTonoSel)) * (0.93 + 0.14 * fract(vTonoSel * 7.0));`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           totalEmissiveRadiance += diffuseColor.rgb * vTonoB.a;`)
+        // guarda: una normal plana degenerada (derivadas nulas) da NaN y la pieza sale negra; se cae al albedo
+        .replace('#include <dithering_fragment>', `#include <dithering_fragment>
+          if (any(isnan(gl_FragColor.rgb))) gl_FragColor.rgb = diffuseColor.rgb;`)
     }
     m.customProgramCacheKey = () => 'detalle-v2'
     _mat = conFoco(m, { desat: 0.25, oscurece: 0.15, relleno: 1.0 })
