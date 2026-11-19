@@ -21,6 +21,7 @@ import {
 } from './mundos/planetaCartoon.js'
 import { registerWorldForVistas, focusWorldNode, escalaMapa } from './Vistas.jsx'
 import { FOCO, conFoco, nodoEnFoco } from './mundos/foco.js'
+import { buildDetallesBioma, getDetalleMat } from './mundos/detallesBioma.js'
 
 // Pavimento de la calle dentro del planeta: tono medio del bioma con algo de piedra clara (luminancia ~0.42)
 function tonoCalle(biome) {
@@ -794,6 +795,11 @@ function cityData(node, biome, surfaceR = NODE_R, createGeometry = true) {
 
   const monumentSpot = pickMonumentSpot(node, near, surfaceR)
   near.push([monumentSpot.pos.clone().add(node.pos), 2.3 * surfScale])
+  const nCalle = node.roads.reduce((a, r) => a + r.points.length, 0)
+  // detalles del bioma a los lados de la calle (despejan puertos, destinos y monumento; no los puntos de calle)
+  const detalles = createGeometry
+    ? buildDetallesBioma(node, biome, surfaceR, U, Math.max(U * 2.6, surfaceR * 0.05) * 0.5, near.slice(nCalle), mulberry32(7000 + node.idx))
+    : null
 
   const districts = buildCityDistricts(node, monumentSpot, terminals)
   const { roadGeo, lineGeo } = createGeometry ? buildRoadGeometries(node, districts.centroDir, surfaceR) : { roadGeo: null, lineGeo: null }
@@ -875,7 +881,7 @@ function cityData(node, biome, surfaceR = NODE_R, createGeometry = true) {
   const monDir = monumentSpot.pos.clone().normalize()
   collisionEnvelopes.push({ center: monumentSpot.pos.clone().addScaledVector(monDir, termScale * 1.25), radius: termScale * 3.2 })
 
-  return { roadGeo, lineGeo, farSkylineGeo, cityLights, districts, terminals, monumentSpot, collisionEnvelopes }
+  return { roadGeo, lineGeo, farSkylineGeo, cityLights, districts, terminals, monumentSpot, collisionEnvelopes, detalles }
 }
 
 const cameraEnvelopeCache = new WeakMap()
@@ -1269,6 +1275,8 @@ function Planet({ node, world, tex }) {
     toneMapped: false,
   }), { desat: 0.6, oscurece: 0.6 }), [biome.cityLight])
   const roadRef = useRef()
+  const detRef = useRef()
+  const detalleMat = getDetalleMat()
   const labelFade = useMemo(() => ({ value: 1 }), [])
   const labelPos = useMemo(() => [0, surfaceR + 3.4 * (surfaceR / 7.5), 0], [surfaceR])
   const tagStyle = useMemo(() => ({
@@ -1322,6 +1330,9 @@ function Planet({ node, world, tex }) {
     const kAqui = FOCO.nodo === node.idx ? FOCO.k.value : 0
     planetMat.uniforms.uNear.value = kAqui
     if (roadRef.current) roadRef.current.visible = kAqui > 0.02
+    if (detRef.current) detRef.current.visible = kAqui > 0.02
+    // El casco de contorno (BackSide a 1.045 R) visto rasante desde la calle era una franja negra en el horizonte.
+    if (outlineMeshRef.current) outlineMeshRef.current.visible = kAqui < 0.5
     labelFade.value = 1 - FOCO.k.value
     const showOrbitals = dist < LOD_ORBITALS
     const sphereGeo = showOrbitals ? unitSphereGeo : unitSphereLowGeo
@@ -1503,6 +1514,11 @@ function Planet({ node, world, tex }) {
       {/* Las calles envolventes se quitaron del exterior (formaban una jaula sobre la esfera): solo se ven de cerca,
           en el planeta de la ballita seguida. Montadas desde el inicio (ocultas) para que el precompilado las enlace. */}
       <mesh ref={roadRef} geometry={city.roadGeo} material={roadMat} visible={false} raycast={() => null} />
+      {/* Detalles del bioma junto a la calle (árboles, rocas, boyas…): 2 draw calls, solo en el planeta enfocado */}
+      <group ref={detRef} visible={false}>
+        <Instanced geo={city.detalles.alto.geo} material={detalleMat} items={city.detalles.alto.items} raycast={() => null} />
+        <Instanced geo={city.detalles.bajo.geo} material={detalleMat} items={city.detalles.bajo.items} raycast={() => null} />
+      </group>
 
       {/* Monumento único del bioma como silueta reconocible */}
       <Monument node={node} biome={biome} spot={city.monumentSpot} surfaceR={surfaceR} animRegRef={animRegRef} />

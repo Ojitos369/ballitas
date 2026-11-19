@@ -87,8 +87,11 @@ export function conFoco(mat, { desat = 0.55, oscurece = 0.35, lift = null, metal
           float _h = clamp(dot(vFocoW - cameraPosition, _ab) / max(_abl, 1e-4), 0.0, 1.0);
           float _dr = length(vFocoW - cameraPosition - _ab * _h);
           float _rr = mix(0.5, 2.3, _h);
+          // pegado a la cámara (casco del puerto al salir): fuera del todo, sin trama que vele la pantalla
+          if (distance(vFocoW, cameraPosition) < 1.6 * uFocoK) discard;
           if (_h < 0.985 && _dr < _rr) {
-            float _a = smoothstep(_rr, _rr * 0.55, _dr) * uFocoK * 0.92;
+            // cerca de la cámara se quita entero; la trama solo queda junto a la ballita (disco pequeño en pantalla)
+            float _a = smoothstep(_rr, _rr * 0.55, _dr) * uFocoK * mix(1.0, 0.92, smoothstep(0.25, 0.55, _h));
             if (_a > _focoIgn(gl_FragCoord.xy)) discard;
           }
         }`)
