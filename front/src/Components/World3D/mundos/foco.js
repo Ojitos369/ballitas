@@ -9,6 +9,7 @@ export const FASES_PLANETA = new Set(['toDest', 'at', 'toPort'])
 export const FOCO = {
   b: null, // ballita seguida (la fija Main): null si no se sigue a nadie
   nodo: -1, // planeta de la ballita seguida (fase de planeta) o -1
+  llegada: -1, // planeta al que viaja la ballita seguida (fase travel) o -1: se precalienta su detalle
   destKind: null, // 'puntos' | 'energia' | 'puerto' | null
   k: { value: 0 },
   pos: { value: new THREE.Vector3(0, -1e6, 0) }, // ballita (posición visual, sobre la superficie)

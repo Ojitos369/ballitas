@@ -795,10 +795,14 @@ function cityData(node, biome, surfaceR = NODE_R, createGeometry = true) {
 
   const monumentSpot = pickMonumentSpot(node, near, surfaceR)
   near.push([monumentSpot.pos.clone().add(node.pos), 2.3 * surfScale])
-  const nCalle = node.roads.reduce((a, r) => a + r.points.length, 0)
-  // detalles del bioma a los lados de la calle (despejan puertos, destinos y monumento; no los puntos de calle)
+  // detalles del bioma a los lados de la calle: despeje propio a escala de ballita (el de la ciudad crece con el
+  // planeta, 15-21 u, y vaciaba justo los tramos por donde camina la ballita)
+  const nearDet = [[monumentSpot.pos.clone().add(node.pos), 2.3 * surfScale]]
+  node.verts.forEach((v) => nearDet.push([v.dir.clone().multiplyScalar(surfaceR).add(node.pos), 3.2]))
+  node.destinos.forEach((d) => nearDet.push([d.dir.clone().multiplyScalar(surfaceR).add(node.pos), 3.6]))
+  terminals.forEach((t) => nearDet.push([(t.dir || node.verts[t.vert].dir).clone().multiplyScalar(surfaceR).add(node.pos), 4.5]))
   const detalles = createGeometry
-    ? buildDetallesBioma(node, biome, surfaceR, U, Math.max(U * 2.6, surfaceR * 0.05) * 0.5, near.slice(nCalle), mulberry32(7000 + node.idx))
+    ? buildDetallesBioma(node, biome, surfaceR, U, Math.max(U * 2.6, surfaceR * 0.05) * 0.5, nearDet, mulberry32(7000 + node.idx))
     : null
 
   const districts = buildCityDistricts(node, monumentSpot, terminals)
@@ -1329,8 +1333,12 @@ function Planet({ node, world, tex }) {
     // Foco: este planeta es el de la ballita seguida → detalle de suelo y calles; los rótulos de planeta se apagan.
     const kAqui = FOCO.nodo === node.idx ? FOCO.k.value : 0
     planetMat.uniforms.uNear.value = kAqui
-    if (roadRef.current) roadRef.current.visible = kAqui > 0.02
-    if (detRef.current) detRef.current.visible = kAqui > 0.02
+    // Planeta de llegada de la seguida (en viaje): calle y detalles se dibujan ya, encogidos dentro de la esfera,
+    // para que programas, búferes e instancias estén subidos antes de entrar (sin tirón al cambiar de fase).
+    const prep = kAqui <= 0.02 && FOCO.llegada === node.idx
+    const sCalle = kAqui > 0.02 ? 1 : 1e-3
+    if (roadRef.current) { roadRef.current.visible = kAqui > 0.02 || prep; roadRef.current.scale.setScalar(sCalle) }
+    if (detRef.current) { detRef.current.visible = kAqui > 0.02 || prep; detRef.current.scale.setScalar(sCalle) }
     // El casco de contorno (BackSide a 1.045 R) visto rasante desde la calle era una franja negra en el horizonte.
     if (outlineMeshRef.current) outlineMeshRef.current.visible = kAqui < 0.5
     labelFade.value = 1 - FOCO.k.value
@@ -1563,6 +1571,8 @@ function FocoUpdater({ world }) {
     const b = FOCO.b
     const n = nodoEnFoco(b)
     let meta = 0
+    // planeta al que viaja la seguida: se precalienta su detalle cercano (ver Planet, `prep`)
+    FOCO.llegada = b && b.phase === 'travel' && b.way && Number.isInteger(b.way.to) ? b.way.to : -1
     if (n >= 0) {
       const node = world.nodes[n]
       const R = getNodeCameraEnvelopes(node, world).visualRadius

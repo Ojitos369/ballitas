@@ -39,7 +39,7 @@ let _mat = null
 /** Material único (conFoco; color por instancia). Sin foco (k = 0) nunca se ve: va oculto fuera del planeta enfocado. */
 export function getDetalleMat() {
   if (!_mat) {
-    _mat = conFoco(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.78, metalness: 0.0, flatShading: true }), { desat: 0.35, oscurece: 0.25, relleno: 0.55 })
+    _mat = conFoco(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.78, metalness: 0.0, flatShading: true }), { desat: 0.3, oscurece: 0.2, relleno: 1.0 })
   }
   return _mat
 }
@@ -61,8 +61,8 @@ export function buildDetallesBioma(node, biome, surfaceR, ballU, roadHalfW, near
   const ax = new THREE.Vector3()
   const az = new THREE.Vector3()
   const puestos = []
-  const MAX = 90
-  const paso = Math.max(2.6, ballU * 5)
+  const MAX = 140
+  const paso = Math.max(2.4, ballU * 3.5)
   for (const r of node.roads) {
     if (!r.points || r.points.length < 2) continue
     const pts = r.points.map((q) => q.clone().sub(node.pos))
@@ -102,5 +102,6 @@ export function buildDetallesBioma(node, biome, surfaceR, ballU, roadHalfW, near
       ;(esAlto ? out.alto : out.bajo).items.push({ m, c })
     }
   }
+  if (typeof window !== 'undefined' && window.__ballitasFoco) (window.__detalles ||= {})[node.idx] = [out.alto.items.length, out.bajo.items.length, node.roads.length, +surfaceR.toFixed(1)]
   return out
 }
