@@ -27,6 +27,7 @@ import { crearRejilla, construir, rayoRejilla, cercanoRejilla } from './camColis
 import { getNodeCameraEnvelopes } from './Nodes.jsx'
 import { resolveNodeBiome } from './mundos/biomas.js'
 import { resolvePlanetConfig } from './mundos/planetaCartoon.js'
+import { FOCO } from './mundos/foco.js'
 
 const STEP = 0.05
 const FOV = 50
@@ -120,7 +121,8 @@ const NODE_PITCH_HORIZ = -0.08 // cabeceo extra en planeta con pantalla horizont
 const NODE_DIST_K_VERT = -1.0 // (S5: el vertical queda en 1 + 1.2 como antes) y extra adicional con pantalla vertical (medido: con +30 % la ballita aún ocupaba ~20 % del alto)
 const NODE_DISUELVE = true // en planeta las estructuras entre cámara y ballita se disuelven (foco.js): no acortan el brazo ni suben la cámara
 const NODE_MIRA_ALTO = 0.45 // mirada elevada (fracción del brazo) en planeta con pantalla vertical
-const NODE_SUBIR = 0.18 // cabeceo extra (rad) para pasar por encima de una estructura que tapa en un planeta
+const NODE_PORTA_PITCH = 0.5 // cabeceo extra (rad) en toPort junto al puerto: la cámara pasa por encima del casco
+const NODE_SUBIR = 0.18// cabeceo extra (rad) para pasar por encima de una estructura que tapa en un planeta
 const povTargetUp = new THREE.Vector3()
 const povMat = new THREE.Matrix4()
 const povTargetQuat = new THREE.Quaternion()
@@ -1546,7 +1548,14 @@ function CameraRig({ mundo, world, nodes, selected, follow, pov, cine, suspend =
       // en vertical (teléfono) el campo horizontal es estrecho: en un planeta la cámara sube sobre la normal y mira hacia
       // abajo (los edificios son radiales, desde arriba no se interponen); con resorte, sin saltos
       ce.vert = (ce.vert ?? 0) + (((camera.aspect || 1) < 0.87 ? 1 : 0) - (ce.vert ?? 0)) * (1 - Math.exp(-3 * h))
-      const pitch = Math.min(1.35, fs.rel.pitch + (NODE_PITCH_PLUS + NODE_PITCH_HORIZ + (NODE_PITCH_VERT - NODE_PITCH_HORIZ) * ce.vert) * (fs.nodeBlend ?? 0) + fs.uPitch + NODE_SUBIR * camExtra.current.subir + (cine ? Math.sin(cineClock.current * 0.31) * 0.06 : 0))
+      // salida por el puerto (solo toPort): al acercarse al casco la cámara sube sobre la normal (más cabeceo)
+      // para que el casco quede debajo y no entre cámara y ballita; con resorte, sin saltos
+      let portaGoal = 0
+      if (enNodo && selected.phase === 'toPort' && FOCO.destKind === 'puerto') {
+        portaGoal = THREE.MathUtils.smoothstep(-bp.distanceTo(FOCO.dest.value), -10, -3.5)
+      }
+      ce.porta = (ce.porta ?? 0) + (portaGoal - (ce.porta ?? 0)) * (1 - Math.exp(-2.5 * h))
+      const pitch = Math.min(1.35, NODE_PORTA_PITCH * ce.porta + fs.rel.pitch + (NODE_PITCH_PLUS + NODE_PITCH_HORIZ + (NODE_PITCH_VERT - NODE_PITCH_HORIZ) * ce.vert) * (fs.nodeBlend ?? 0) + fs.uPitch + NODE_SUBIR * camExtra.current.subir + (cine ? Math.sin(cineClock.current * 0.31) * 0.06 : 0))
       const dist = fs.rel.dist * distK * (1 + (NODE_DIST_K + NODE_DIST_K_VERT * ce.vert) * (fs.nodeBlend ?? 0))
       targetFov += (NODE_FOV_HORIZ + (NODE_FOV_VERT - NODE_FOV_HORIZ) * ce.vert) * (fs.nodeBlend ?? 0)
       if (enTubo && !fs.userRel) {

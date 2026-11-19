@@ -1298,6 +1298,8 @@ function Planet({ node, world, tex }) {
     city.roadGeo.dispose()
     city.lineGeo.dispose()
     city.farSkylineGeo?.dispose()
+    city.detalles?.alto.geo.dispose()
+    city.detalles?.bajo.geo.dispose()
     atmoOuterMat.dispose()
     farSkylineMat.dispose()
     roadMat.dispose()
