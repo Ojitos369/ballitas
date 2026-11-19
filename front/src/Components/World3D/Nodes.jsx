@@ -23,6 +23,10 @@ import { registerWorldForVistas, focusWorldNode, escalaMapa } from './Vistas.jsx
 import { FOCO, conFoco, nodoEnFoco } from './mundos/foco.js'
 import { buildDetallesBioma, getDetalleMat } from './mundos/detallesBioma.js'
 
+// Detalles del bioma junto a la calle: DESMONTADOS hasta resolver que parte de las piezas se dibuja negra
+// (ver front/_capturas/REPORTE_H6.md). Con false no se generan ni se montan.
+const DETALLES_BIOMA = false
+
 // Pavimento de la calle dentro del planeta: tono medio del bioma con algo de piedra clara (luminancia ~0.42)
 function tonoCalle(biome) {
   const c = new THREE.Color(biome.groundMid).lerp(new THREE.Color(biome.roadColor), 0.25).lerp(new THREE.Color('#cbc4b4'), 0.3)
@@ -801,7 +805,7 @@ function cityData(node, biome, surfaceR = NODE_R, createGeometry = true) {
   node.verts.forEach((v) => nearDet.push([v.dir.clone().multiplyScalar(surfaceR).add(node.pos), 3.2]))
   node.destinos.forEach((d) => nearDet.push([d.dir.clone().multiplyScalar(surfaceR).add(node.pos), 3.6]))
   terminals.forEach((t) => nearDet.push([(t.dir || node.verts[t.vert].dir).clone().multiplyScalar(surfaceR).add(node.pos), 4.5]))
-  const detalles = createGeometry
+  const detalles = createGeometry && DETALLES_BIOMA
     ? buildDetallesBioma(node, biome, surfaceR, U, Math.max(U * 2.6, surfaceR * 0.05) * 0.5, nearDet, mulberry32(7000 + node.idx))
     : null
 
@@ -1525,10 +1529,10 @@ function Planet({ node, world, tex }) {
           en el planeta de la ballita seguida. Montadas desde el inicio (ocultas) para que el precompilado las enlace. */}
       <mesh ref={roadRef} geometry={city.roadGeo} material={roadMat} visible={false} raycast={() => null} />
       {/* Detalles del bioma junto a la calle (árboles, rocas, boyas…): 2 draw calls, solo en el planeta enfocado */}
-      <group ref={detRef} visible={false}>
+      {city.detalles && <group ref={detRef} visible={false}>
         <Instanced geo={city.detalles.alto.geo} material={detalleMat} items={city.detalles.alto.items} raycast={() => null} />
         <Instanced geo={city.detalles.bajo.geo} material={detalleMat} items={city.detalles.bajo.items} raycast={() => null} />
-      </group>
+      </group>}
 
       {/* Monumento único del bioma como silueta reconocible */}
       <Monument node={node} biome={biome} spot={city.monumentSpot} surfaceR={surfaceR} animRegRef={animRegRef} />
