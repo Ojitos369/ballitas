@@ -13996,7 +13996,10 @@ function ajustarEventos(world, segs, wayOf, cerca) {
     s.switchesByLane = new Map(s.lanes.map((l) => [l.id, s.switches.filter((sw) => sw.from === l.id).sort((x, y) => x.u - y.u)]));
   }), st && (st.eventos = segs.reduce((n, s) => n + (s._braid.sin ? s.switches.length : 0), 0));
 }
-var TERM_MIN_ANG = 0.58, PICKS = /* @__PURE__ */ new Map(), WORLD_GEN = 10, setWorldPicks = (seed, picks) => PICKS.set(seed, picks), MAX_ATTEMPTS = 6, LISTOS = /* @__PURE__ */ new Map();
+var TERM_MIN_ANG = 0.58, PICKS = /* @__PURE__ */ new Map(), WORLD_GEN = 10, setWorldPicks = (seed, picks) => {
+  let antes = PICKS.get(seed);
+  antes && antes !== picks && LISTOS.has(seed) && JSON.stringify(antes) !== JSON.stringify(picks) && LISTOS.delete(seed), PICKS.set(seed, picks);
+}, MAX_ATTEMPTS = 6, LISTOS = /* @__PURE__ */ new Map();
 function buildWorld(seed = 369, onProgress = null, { soloPicks = !1 } = {}) {
   let listo = !onProgress && !soloPicks && LISTOS.get(seed);
   if (listo)

@@ -1345,7 +1345,13 @@ const TERM_MIN_ANG = 0.58 // fallback de separación angular entre terminales si
 const PICKS = new Map()
 // shortcut: la caché de elecciones se invalida a mano; sube WORLD_GEN al cambiar cualquier cosa de la generación
 export const WORLD_GEN = 10
-export const setWorldPicks = (seed, picks) => PICKS.set(seed, picks)
+// Si llegan elecciones distintas de las que usó un mundo ya preparado (p. ej. las del servidor en `hola`), ese
+// preparado no vale: se descarta y buildWorld lo rehace con las nuevas.
+export const setWorldPicks = (seed, picks) => {
+  const antes = PICKS.get(seed)
+  if (antes && antes !== picks && LISTOS.has(seed) && JSON.stringify(antes) !== JSON.stringify(picks)) LISTOS.delete(seed)
+  PICKS.set(seed, picks)
+}
 // Si algún camino no encuentra hueco, se rehace el mundo con otra semilla de reparto (determinista).
 const MAX_ATTEMPTS = 6
 // Mundos ya construidos por buildWorldAsync (navegador): buildWorld(seed) entrega el preparado una sola vez, así la
