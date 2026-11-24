@@ -1936,7 +1936,7 @@ function Sol({ r, shadowsOn, selected }) {
 const CA_ON = [0.00045, 0.00045]
 const CA_OFF = [0, 0]
 // DoF siempre montado (PerformanceMonitor cambia dpr/lowPerf a menudo); dofOn = activo en esta vista.
-function PostFX({ dofOn, selected, highQuality }) {
+function PostFX({ dofOn, selected, highQuality, calentar = true }) {
   const dofRef = useRef()
   const controls = useThree((s) => s.controls)
   const dofTarget = useMemo(() => new THREE.Vector3(), [])
@@ -1951,6 +1951,7 @@ function PostFX({ dofOn, selected, highQuality }) {
   const getR3f = useThree((s) => s.get)
   const scene = useThree((s) => s.scene)
   useEffect(() => {
+    if (!calentar) return // arranque: se calienta cuando ya está montado todo el mundo (si no, quedaría fuera lo que se monta después)
     // con plazo: si los cuadros no dejan hueco libre, sin timeout no llegaba a correr nunca
     const idle = window.requestIdleCallback ? (f) => window.requestIdleCallback(f, { timeout: 800 }) : (f) => setTimeout(f, 1)
     // Además, compila en paralelo todo lo montado aunque esté oculto (LOD de nodos, pieles, variantes
@@ -1974,7 +1975,7 @@ function PostFX({ dofOn, selected, highQuality }) {
       }), 1500)
     })
     return () => { cancelAnimationFrame(raf); clearTimeout(t) }
-  }, [gl, getR3f, scene])
+  }, [gl, getR3f, scene, calentar])
 
   useFrame(() => {
     const e = dofRef.current
@@ -2405,7 +2406,10 @@ export default function Scene({ sim, ballitas, speed, selected, follow, pov = fa
         horizonRef={horizonRef}
         onCanvasReady={handleCanvasReady}
       />
-      {etapa >= 4 && <PostFX dofOn={dofOn && ultraQualityFx} selected={selected} highQuality={highQualityFx} />}
+      {/* PostFX desde el primer cuadro: el composer pinta en un RT lineal y cambia la clave de programa de TODOS los
+          materiales; montarlo al final recompilaba el mundo entero en un solo cuadro (medido: 14,8 s con la caché de
+          sombreadores fría). Así cada pieza compila su variante definitiva al montarse, una por cuadro. */}
+      <PostFX dofOn={dofOn && ultraQualityFx} selected={selected} highQuality={highQualityFx} calentar={etapa >= ETAPAS.length} />
       {etapa === 4 && <TrasCuadros cuadros={3} onListo={pasos[4]} />}
       <InstanceCuller active={vista !== 'mapa'} />
       <StatsProbe active={showStats} onSample={onStatsSample} />

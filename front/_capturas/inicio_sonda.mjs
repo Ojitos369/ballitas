@@ -80,7 +80,7 @@ try {
       const fps = S.rafs.length > 1 ? +(((S.rafs.length - 1) * 1000) / (S.rafs.at(-1) - S.rafs[0])).toFixed(1) : null
       return {
         fcp: S.fcp, avance: S.avance, cuadro3d: S.cuadro3d, completa, ltN: lt.length, ltMax: Math.max(0, ...lt.map((x) => x[1])), ltSum: lt.reduce((a, x) => a + x[1], 0),
-        lt5: [...lt].sort((a, b) => b[1] - a[1]).slice(0, 6), gapMax: S.gapMax, gapAt: S.gapAt, a25: at(25000), a20: at(20000), fps3040: fps,
+        lt5: [...lt].sort((a, b) => b[1] - a[1]).slice(0, 6), enlace: window.__enlace ?? null, etapas: window.__etapas ?? null, cargaFin: window.__carga?.fin ?? null, gapMax: S.gapMax, gapAt: S.gapAt, a25: at(25000), a20: at(20000), fps3040: fps,
       }
     })
     const linea = JSON.stringify({ etq, vp, cache: cacheA, rep: r, ...res, caps, errores: errs })

@@ -29,9 +29,9 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/constants.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/constants.js
 var require_constants = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/constants.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/constants.js"(exports, module) {
     "use strict";
     var BINARY_TYPES = ["nodebuffer", "arraybuffer", "fragments"], hasBlob = typeof Blob < "u";
     hasBlob && BINARY_TYPES.push("blob");
@@ -51,9 +51,9 @@ var require_constants = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/buffer-util.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/buffer-util.js
 var require_buffer_util = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/buffer-util.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/buffer-util.js"(exports, module) {
     "use strict";
     var { websocketMask, websocketUnmask } = __require("http"), { EMPTY_BUFFER } = require_constants(), FastBuffer = Buffer[Symbol.species];
     function concat(list, totalLength) {
@@ -108,9 +108,9 @@ var require_buffer_util = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/limiter.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/limiter.js
 var require_limiter = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/limiter.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/limiter.js"(exports, module) {
     "use strict";
     var kDone = Symbol("kDone"), kRun = Symbol("kRun"), Limiter = class {
       /**
@@ -149,9 +149,9 @@ var require_limiter = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/permessage-deflate.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/permessage-deflate.js
 var require_permessage_deflate = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/permessage-deflate.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/permessage-deflate.js"(exports, module) {
     "use strict";
     var zlib = __require("zlib"), bufferUtil = require_buffer_util(), Limiter = require_limiter(), { kStatusCode } = require_constants(), FastBuffer = Buffer[Symbol.species], TRAILER = Buffer.from([0, 0, 255, 255]), kPerMessageDeflate = Symbol("permessage-deflate"), kTotalLength = Symbol("total-length"), kCallback = Symbol("callback"), kBuffers = Symbol("buffers"), kError = Symbol("error"), zlibLimiter, PerMessageDeflate2 = class {
       /**
@@ -409,9 +409,9 @@ var require_permessage_deflate = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/validation.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/validation.js
 var require_validation = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/validation.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/validation.js"(exports, module) {
     "use strict";
     var { isUtf8 } = __require("buffer"), { hasBlob } = require_constants(), tokenChars = [
       0,
@@ -601,9 +601,9 @@ var require_validation = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/receiver.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/receiver.js
 var require_receiver = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/receiver.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/receiver.js"(exports, module) {
     "use strict";
     var { Writable } = __require("stream"), PerMessageDeflate2 = require_permessage_deflate(), {
       BINARY_TYPES,
@@ -1102,9 +1102,9 @@ var require_receiver = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/sender.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/sender.js
 var require_sender = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/sender.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/sender.js"(exports, module) {
     "use strict";
     var { Duplex } = __require("stream"), { randomFillSync } = __require("crypto"), {
       types: { isUint8Array }
@@ -1396,9 +1396,9 @@ var require_sender = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/event-target.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/event-target.js
 var require_event_target = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/event-target.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/event-target.js"(exports, module) {
     "use strict";
     var { kForOnEventAttribute, kListener } = require_constants(), kCode = Symbol("kCode"), kData = Symbol("kData"), kError = Symbol("kError"), kMessage = Symbol("kMessage"), kReason = Symbol("kReason"), kTarget = Symbol("kTarget"), kType = Symbol("kType"), kWasClean = Symbol("kWasClean"), Event = class {
       /**
@@ -1591,9 +1591,9 @@ var require_event_target = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/extension.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/extension.js
 var require_extension = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/extension.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/extension.js"(exports, module) {
     "use strict";
     var { tokenChars } = require_validation();
     function push(dest, name, elem) {
@@ -1676,9 +1676,9 @@ var require_extension = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/websocket.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/websocket.js
 var require_websocket = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/websocket.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/websocket.js"(exports, module) {
     "use strict";
     var EventEmitter = __require("events"), https = __require("https"), http2 = __require("http"), net = __require("net"), querystring = __require("querystring"), tls = __require("tls"), { randomBytes: randomBytes2, createHash: createHash2 } = __require("crypto"), { Duplex, Readable } = __require("stream"), { URL: URL2 } = __require("url"), PerMessageDeflate2 = require_permessage_deflate(), Receiver2 = require_receiver(), Sender2 = require_sender(), { isBlob } = require_validation(), {
       BINARY_TYPES,
@@ -2284,9 +2284,9 @@ var require_websocket = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/stream.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/stream.js
 var require_stream = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/stream.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/stream.js"(exports, module) {
     "use strict";
     var WebSocket2 = require_websocket(), { Duplex } = __require("stream");
     function emitClose(stream) {
@@ -2350,9 +2350,9 @@ var require_stream = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/subprotocol.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/subprotocol.js
 var require_subprotocol = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/subprotocol.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/subprotocol.js"(exports, module) {
     "use strict";
     var { tokenChars } = require_validation();
     function parse(header) {
@@ -2385,9 +2385,9 @@ var require_subprotocol = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/websocket-server.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/websocket-server.js
 var require_websocket_server = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/websocket-server.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/websocket-server.js"(exports, module) {
     "use strict";
     var EventEmitter = __require("events"), http2 = __require("http"), { Duplex } = __require("stream"), { createHash: createHash2 } = __require("crypto"), extension2 = require_extension(), PerMessageDeflate2 = require_permessage_deflate(), subprotocol2 = require_subprotocol(), WebSocket2 = require_websocket(), { CLOSE_TIMEOUT, GUID, kWebSocket } = require_constants(), keyRegex = /^[+/0-9A-Za-z]{22}==$/, RUNNING = 0, CLOSING = 1, CLOSED = 2, WebSocketServer2 = class extends EventEmitter {
       /**
@@ -2702,7 +2702,7 @@ var require_websocket_server = __commonJS({
   }
 });
 
-// back/mundo/servidor.mjs
+// ../back/mundo/servidor.mjs
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -2710,10 +2710,10 @@ import { createHash, randomBytes } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { performance as performance2 } from "node:perf_hooks";
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/wrapper.mjs
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/wrapper.mjs
 var import_stream = __toESM(require_stream(), 1), import_extension = __toESM(require_extension(), 1), import_permessage_deflate = __toESM(require_permessage_deflate(), 1), import_receiver = __toESM(require_receiver(), 1), import_sender = __toESM(require_sender(), 1), import_subprotocol = __toESM(require_subprotocol(), 1), import_websocket = __toESM(require_websocket(), 1), import_websocket_server = __toESM(require_websocket_server(), 1);
 
-// front/node_modules/.pnpm/three@0.180.0/node_modules/three/build/three.core.js
+// node_modules/.pnpm/three@0.180.0/node_modules/three/build/three.core.js
 var NeverDepth = 0, AlwaysDepth = 1, LessDepth = 2, LessEqualDepth = 3, EqualDepth = 4, GreaterEqualDepth = 5, GreaterDepth = 6, NotEqualDepth = 7;
 var UVMapping = 300;
 var RepeatWrapping = 1e3, ClampToEdgeWrapping = 1001, MirroredRepeatWrapping = 1002;
@@ -9008,7 +9008,7 @@ typeof __THREE_DEVTOOLS__ < "u" && __THREE_DEVTOOLS__.dispatchEvent(new CustomEv
 } }));
 typeof window < "u" && (window.__THREE__ ? console.warn("WARNING: Multiple instances of Three.js being imported.") : window.__THREE__ = "180");
 
-// front/node_modules/.pnpm/three@0.180.0/node_modules/three/build/three.module.js
+// node_modules/.pnpm/three@0.180.0/node_modules/three/build/three.module.js
 var alphahash_fragment = `#ifdef USE_ALPHAHASH
 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
 #endif`, alphahash_pars_fragment = `#ifdef USE_ALPHAHASH
@@ -13152,7 +13152,7 @@ var reversedFuncs = {
   [GreaterEqualDepth]: LessEqualDepth
 };
 
-// front/src/Core/world.js
+// src/Core/world.js
 var WORLD_SCALE = 2.8, TUBE_SCALE = 1.8, SIZE_K = 2.8 * 1.52, ANCHO_K = 1.52, AK = ANCHO_K, TRACK_K = 4.7, TK = TRACK_K, WS = WORLD_SCALE * TK, NODE_R = 8.5 * TK, BALL_R = 0.4, MIN_GAP_K = 1.5, Y = new Vector3(0, 1, 0), X = new Vector3(1, 0, 0), TAU = Math.PI * 2;
 var DIAG = { on: !1, rechazos: {} }, rej = (k) => (DIAG.on && (DIAG.rechazos[k] = (DIAG.rechazos[k] || 0) + 1), null);
 function mulberry32(a) {
@@ -13737,7 +13737,7 @@ function buildLanes(way) {
   for (let s of way.segments) for (let sw of s.switches) delete sw._arc;
 }
 var SINUOSO = { off: !!globalThis.process?.env?.NO_SINUOSO }, SIN_R = +(globalThis.process?.env?.SIN_R ?? 240), SIN_SLOPE = 0.4, SIN_WA = 24, SIN_WL = 330, SIN_CLEAR = 6 * TK + 2 * RIBBON_HALF + 0.75 + 1.5 * TK, SIN_LAT = 2 * RIBBON_HALF + 0.2, SIN_ALTO = 0.75 + 0.25, SIN_AIRE = 2 * RIBBON_HALF + 0.25, SIN_PRISMA = LANE_W / 2 + RIBBON_CURB + RIBBON_HALF + 2.5, SIN_GALIBO = 6 * TK + 0.75 + 4, SIN_ROLLD = SIN_CLEAR + 4, SIN_ALISA = +(globalThis.process?.env?.SIN_ALISA ?? 6), SIN_BLEND = 210, SIN_MIN = 260, SIN_ROLL = 0.035, SIN_FLY = 120;
-function sinuarCaminos(world) {
+function* sinuarCaminosGen(world) {
   if (SINUOSO.off) return;
   let tt = performance.now(), TT = world.sinuosoT = { rejilla: 0, marco: 0, intenta: 0, giro: 0, eventos: 0 }, tq = tt, lap = (k) => {
     let n = performance.now();
@@ -13795,8 +13795,7 @@ function sinuarCaminos(world) {
         }
     }
     return !1;
-  }, WF = {}, T = new Vector3(), s0 = new Vector3(), v1 = new Vector3(), v22 = new Vector3();
-  segs.forEach((s, sg) => {
+  }, WF = {}, T = new Vector3(), s0 = new Vector3(), v1 = new Vector3(), v22 = new Vector3(), paso = (s, sg) => {
     let br = s._braid;
     if (!br.row) return;
     let N = br.N, L = s.length, step = L / N, nl = s.lanes.length;
@@ -13959,7 +13958,10 @@ function sinuarCaminos(world) {
       st.caminos++, L2.est === 2 ? st.completos++ : L2.est === 1 ? st.reducidos++ : st.nulos++, br.P[L2.id].set(L2.Q), br.sroll[L2.id] = rolls[j], movido.add(sg * 8 + L2.id);
       for (let i = 0; i <= N; i += 2) add(L2.Q[i * 3], L2.Q[i * 3 + 1], L2.Q[i * 3 + 2], sg, L2.id, i, 1);
     }), lap("giro"), !0 && (br.len = [], br.curves = [], br.sin = !0);
-  }), tq = performance.now(), ajustarEventos(world, segs, wayOf, cerca), lap("eventos"), TT.total = performance.now() - tt;
+  };
+  for (let sg = 0; sg < segs.length; sg++)
+    paso(segs[sg], sg), yield "sinuoso";
+  tq = performance.now(), ajustarEventos(world, segs, wayOf, cerca), lap("eventos"), TT.total = performance.now() - tt;
   for (let k in TT) TT[k] = Math.round(TT[k]);
 }
 var ARCO_KINDS = ["salto", "tirolina", "geiser", "erupcion", "rampa"];
@@ -13994,28 +13996,44 @@ function ajustarEventos(world, segs, wayOf, cerca) {
     s.switchesByLane = new Map(s.lanes.map((l) => [l.id, s.switches.filter((sw) => sw.from === l.id).sort((x, y) => x.u - y.u)]));
   }), st && (st.eventos = segs.reduce((n, s) => n + (s._braid.sin ? s.switches.length : 0), 0));
 }
-var TERM_MIN_ANG = 0.58, PICKS = /* @__PURE__ */ new Map(), WORLD_GEN = 10, setWorldPicks = (seed, picks) => PICKS.set(seed, picks), MAX_ATTEMPTS = 6;
-function buildWorld(seed = 369, onProgress = null) {
+var TERM_MIN_ANG = 0.58, PICKS = /* @__PURE__ */ new Map(), WORLD_GEN = 10, setWorldPicks = (seed, picks) => PICKS.set(seed, picks), MAX_ATTEMPTS = 6, LISTOS = /* @__PURE__ */ new Map();
+function buildWorld(seed = 369, onProgress = null, { soloPicks = !1 } = {}) {
+  let listo = !onProgress && !soloPicks && LISTOS.get(seed);
+  if (listo)
+    return LISTOS.delete(seed), listo;
+  let g = buildWorldGen(seed, onProgress, soloPicks), r = g.next();
+  for (; !r.done; ) r = g.next();
+  return r.value;
+}
+function* buildWorldGen(seed, onProgress, soloPicks) {
   let known = PICKS.get(seed);
-  if (known) return buildWorldAttempt(seed, onProgress, known[0]?.attempt ?? 0);
+  if (known) return yield* buildWorldAttempt(seed, onProgress, known[0]?.attempt ?? 0, soloPicks);
   let world, failLog = [];
-  for (let attempt = 0; attempt < MAX_ATTEMPTS && (world = buildWorldAttempt(seed, onProgress, attempt), world.failLog && failLog.push(...world.failLog.map((f) => ({ attempt, ...f }))), !!world.failed); attempt++)
+  for (let attempt = 0; attempt < MAX_ATTEMPTS && (world = yield* buildWorldAttempt(seed, onProgress, attempt, soloPicks), world.failLog && failLog.push(...world.failLog.map((f) => ({ attempt, ...f }))), !!world.failed); attempt++)
     ;
   return world.failLog = failLog, world;
 }
-function buildWorldAttempt(seed, onProgress, attempt) {
+function* buildWorldAttempt(seed, onProgress, attempt, soloPicks = !1) {
   let rng = mulberry32(seed + attempt * 7919), world = { attempt, failed: !1, nodes: [], destinos: [], circuits: [], ways: [], waysFrom: [], routes: [], segments: [], picks: [] }, known = PICKS.get(seed), placeWay2 = (w, c, a, b, placed2) => {
     let way = placeWayAt(w, c, a, b, placed2, known?.[world.picks.length]);
     return world.picks.push(way.pick), onProgress?.(world.picks.length), way;
   }, dirs = sphereDirs(NODE_DEFS.length);
-  NODE_DEFS.forEach((d, idx2) => world.nodes.push({ idx: idx2, name: d.name, color: d.color, pos: dirs[idx2].clone().multiplyScalar(SPHERE_R), radius: NODE_R })), world.nodes.forEach((node) => buildCity(world, node, NODE_DEFS[node.idx], rng)), world.waysFrom = world.nodes.map(() => []);
+  NODE_DEFS.forEach((d, idx2) => world.nodes.push({ idx: idx2, name: d.name, color: d.color, pos: dirs[idx2].clone().multiplyScalar(SPHERE_R), radius: NODE_R }));
+  for (let node of world.nodes)
+    buildCity(world, node, NODE_DEFS[node.idx], rng), yield "planetas";
+  world.waysFrom = world.nodes.map(() => []);
   let placed = [];
   for (let a = 0; a < world.nodes.length; a++)
     for (let b = a + 1; b < world.nodes.length; b++) {
       let c = { idx: world.circuits.length, a, b, theme: THEMES[world.circuits.length % THEMES.length], ways: [] };
-      if (world.circuits.push(c), c.ways.push(placeWay2(world, c, a, b, placed), placeWay2(world, c, b, a, placed)), c.mid = c.ways[0].junctions[1].pos.clone().lerp(c.ways[1].junctions[1].pos, 0.5), world.failed && !known && attempt < MAX_ATTEMPTS - 1) return world;
+      world.circuits.push(c);
+      let w0 = placeWay2(world, c, a, b, placed);
+      if (yield "caminos", c.ways.push(w0, placeWay2(world, c, b, a, placed)), yield "caminos", c.mid = c.ways[0].junctions[1].pos.clone().lerp(c.ways[1].junctions[1].pos, 0.5), world.failed && !known && attempt < MAX_ATTEMPTS - 1) return world;
     }
-  return sinuarCaminos(world), indexarColisiones(world, relaxRibbons(world)), world;
+  if (soloPicks) return world;
+  yield* sinuarCaminosGen(world);
+  let cintas = relaxRibbons(world);
+  return yield "colisiones", indexarColisiones(world, cintas), world;
 }
 function buildCity(world, node, def, rng) {
   let dirs = [];
@@ -15142,7 +15160,7 @@ function indexarColisiones(world, S = braidRibbons(world)) {
   return world.colision = { libre, cercano }, world.colision;
 }
 
-// front/src/Core/personality.js
+// src/Core/personality.js
 var TRAIT_LABEL = {
   valentia: ["Miedosa", "Valiente"],
   curiosidad: ["Rutinaria", "Curiosa"],
@@ -15215,7 +15233,7 @@ function moodOf(b) {
   return b.p < 18 && b.e < 18 ? "asustada" : b.p < 30 && b.e < 30 ? "mareada" : b.e < 30 ? "cansada" : b.p < 30 ? "preocupada" : b.p > 80 && b.e > 70 ? "euforica" : "feliz";
 }
 
-// front/src/Core/sim.js
+// src/Core/sim.js
 var POP = 10, TIME_SCALE = 4.5, TRAVEL_SLOW = 2.5 / TIME_SCALE, TRAITS = ["valentia", "curiosidad", "apetito", "sociabilidad", "animo", "velocidad"], GENES = ["prefs", "ways", "routes", "kinds"], DRAIN_E = 0.22, DRAIN_P = 0.25, MAX_SIN_DECIDIR = 3, MAX_FILA = 30, MAX_NOMBRE = 16, GRACIA_DESCONEXION = 60, MAX_CONTROL_POR_ESPECTADOR = 1, MAX_FILA_POR_ESPECTADOR = 1, RUTAS_DINAMICAS = !0, MIN_SALIDAS = 2, RUTAS_FRAC_MIN = 0.4, RUTAS_FRAC_MAX = 0.6, T_SIN_USO = 90, T_APARECE = 30, limpiarNombre = (nombre) => String(nombre ?? "").replace(/[^\p{L}\p{N} _-]/gu, "").replace(/\s+/g, " ").trim().slice(0, MAX_NOMBRE).trim(), TRAVEL_E_LEN = 55e-4 / TRACK_K, PPS_K = 0.35 / 2.5, MAP_SPEED_K = SIZE_K / 2.5 * 1.42 * 1.14, TUBE_SPEED_K = 2.4, GRAV2 = 24 * TRACK_K, FRIC = 0.14, VMAX = 48 * TRACK_K * MAP_SPEED_K, LANE_EASE = 3.5, RAIL_EASE = 6, G_WALL = 24 * TRACK_K, BOUNCE = 0.35, LAT_K = 30, LAT_C = 7, LAT_EDGE = 0.4, RACE_GAP = 2.5, WOW = ["canon", "trampolin", "rizo", "caida", "embudo", "geiser", "erupcion", "turbina", "hielo_resbaloso", "pantano", "portal", "cascada"], FALLBACK_VOICES = {
   geiser: ["\xA1Al chorro del g\xE9iser!", "\xA1Arriba voy!"],
   erupcion: ["\xA1Erupci\xF3n! \xA1A volar!", "\xA1El cr\xE1ter me lanza!"],
@@ -15827,7 +15845,7 @@ var Sim = class {
   }
 };
 
-// front/src/Core/protocolo.js
+// src/Core/protocolo.js
 var FASES = ["born", "toDest", "at", "toPort", "travel", "dying"], CLIENTE = ["hola", "formar", "salirFila", "tomar", "dejar", "decidir", "ping"];
 var B_AIRBORNE = 1, B_ONLANE = 2, B_VUELO = 4, B_FALLIDO = 8, r2 = (x) => Math.round(x * 100) / 100 || 0, r3 = (x) => Math.round(x * 1e3) / 1e3 || 0, r5 = (x) => Math.round(x * 1e5) / 1e5 || 0, v2 = (v) => [r2(v.x), r2(v.y), r2(v.z)], v3 = (v) => [r3(v.x), r3(v.y), r3(v.z)];
 function rapida(b) {
@@ -15965,7 +15983,7 @@ function validar(texto) {
   return mal();
 }
 
-// back/mundo/servidor.mjs
+// ../back/mundo/servidor.mjs
 var AQUI = path.dirname(fileURLToPath(import.meta.url)), ESTATICOS = /* @__PURE__ */ new Set(["name", "gen", "padres", "arch", "genome", "bornAt", "formadaPor"]), pct = (xs, q) => {
   let s = Float64Array.from(xs).sort();
   return s.length ? s[Math.min(s.length - 1, Math.floor(q * s.length))] : 0;
