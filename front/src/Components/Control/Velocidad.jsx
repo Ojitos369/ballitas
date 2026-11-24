@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from 'react'
+import { TRAVEL_SLOW } from '../../Core/sim.js'
 
 export default function Velocidad({ mundo, ballita }) {
   const reglas = mundo?.reglas?.vel || { min: 0, max: 1, vacioK: 2.5 }
@@ -18,9 +19,9 @@ export default function Velocidad({ mundo, ballita }) {
   const pct = ritmo == null ? 50 : Math.round(ritmo * 100)
   return <div className="vel-control" aria-label="Control de velocidad">
     <label className="vel-titulo" htmlFor="vel-ritmo">Velocidad</label>
-    <span className="vel-lectura">{Number(ballita?.speed || 0).toFixed(1)} u/s</span>
+    <span className="vel-lectura">{Math.round(Number(ballita?.speed || 0) * TRAVEL_SLOW)} u/s</span>
     <input id="vel-ritmo" className="vel-slider" type="range" min="0" max="1" step="0.01" value={pct / 100} disabled={!controlada} aria-label="Consigna de velocidad" onChange={(e) => fijar(Number(e.target.value))} />
-    <span className="vel-extremos">{reglas.min.toFixed(0)} ? {reglas.max.toFixed(0)} u/s</span>
+    <span className="vel-extremos">{Math.round(reglas.min)}–{Math.round(reglas.max)} u/s</span>
     <button type="button" className={`vel-auto${ritmo == null ? ' activo' : ''}`} disabled={!controlada || ritmo == null} onClick={() => fijar(null)}>Auto</button>
   </div>
 }

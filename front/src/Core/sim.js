@@ -59,8 +59,7 @@ import { voice, moodOf, archetype } from './personality.js'
 
 export const POP = 10
 export const TIME_SCALE = 4.5
-// Segundos de simulación de viaje por segundo real; compensa la menor velocidad física en tramos con detalle.
-export const TRAVEL_SLOW = 1.5
+export const TRAVEL_SLOW = 2.5 / TIME_SCALE
 const TRAITS = ['valentia', 'curiosidad', 'apetito', 'sociabilidad', 'animo', 'velocidad']
 const GENES = ['prefs', 'ways', 'routes', 'kinds']
 // Equilibrio: un ciclo destino + viaje dura ~60-65 s (el viaje ~2.5x más largo) y sólo rinde un destino.
@@ -87,14 +86,30 @@ export const TRAVEL_E_LEN = 0.0055 / TRACK_K // energía por unidad de distancia
 export const PPS_K = 0.35 / 2.5 // escala de los puntos/s del tema
 const MAP_SPEED_K = (SIZE_K / 2.5) * 1.42 * 1.14 // SIZE_K ya lleva ANCHO_K (1.52); 1.14 = el extra de `spread` de las rutas en world.js (los viajes duraban 142.6 s; meta: la duración de main) // compensa la ampliación de arcos, alturas y desvíos de rutas
 // Física del tubo. Distancias, velocidades y aceleraciones escalan con el trazado (TRACK_K): mismos tiempos de carrera.
-export const TUBE_SPEED_K = 2.4 // coeficiente histórico exportado; la consigna actual usa V_MIN/V_MAX
-// Base medida en main con semilla 369 durante 10 min: mediana de detalle 139.75 u/s.
-// V_MAX = 55 % de esa mediana; la rampa limita el cambio al 15 % de V_MAX por segundo.
-export const V_MAX = 76.86
-export const V_MIN = V_MAX * 0.4
-export const V_VACIO_K = 3
-const ACEL_RITMO = V_MAX * 0.15
-const ACEL_VACIO = V_MAX * V_VACIO_K * 2 // cruza el salto completo entre V_MIN y V_MAX·vacioK en <1 s
+export const TUBE_SPEED_K = 2.4 // coeficiente histórico exportado; la consigna actual usa FV_MIN/FV_MAX
+// Velocidades en u/s REALES (lo que ve el usuario): un viaje avanza TRAVEL_SLOW segundos de sim por segundo real, así que
+// la física usa FV_* = V_*_REAL / TRAVEL_SLOW (único sitio de conversión). V_MAX_REAL = mediana real de main en tramos con
+// detalle (medida: 71-85 u/s en 3 semillas x 30 min; el tope es lo que antes era «normal», desaparecen los picos de 400).
+const V_MAX_REAL = 77.7
+const V_MIN_REAL = V_MAX_REAL * 0.4
+export const V_MAX = V_MAX_REAL // contrato: u/s REALES (lo que muestra la UI)
+export const V_MIN = V_MIN_REAL
+const FV_MAX = V_MAX_REAL / TRAVEL_SLOW // unidades de la física (u por s de sim)
+const FV_MIN = V_MIN_REAL / TRAVEL_SLOW
+// Multiplicador de FV_MAX en espacio vacío (ahí `ritmo` no aplica): ver REPORTE_VEL.md para el valor medido.
+export const V_VACIO_K = 4.6
+const RITMO_AUTO_MIN = 0.35 // el automático se mueve entre el 35 % y el 75 % del rango según rasgo y tipo de tramo
+const RITMO_AUTO_MAX = 0.75
+const T_RAMPA = 2 // s REALES de FV_MIN a FV_MAX (aceleración lineal: la velocidad nunca da escalones)
+const T_RAMPA_VACIO = 1 // s REALES para 0 -> FV_MAX·V_VACIO_K al entrar y salir de vacío
+const ACEL_RITMO = (FV_MAX - FV_MIN) / (T_RAMPA * TRAVEL_SLOW) // u/s de sim por s de sim
+const ACEL_VACIO = (FV_MAX * V_VACIO_K) / (T_RAMPA_VACIO * TRAVEL_SLOW)
+// Tramos donde el automático acelera / frena (claves reales de KINDS en world.js).
+const KIND_RAPIDO = ['rampa', 'turbina', 'hielo_resbaloso', 'cascada']
+const KIND_LENTO = ['horquilla', 'rizo', 'sacacorchos', 'espiral', 'embudo', 'pantano']
+// Un único factor sobre el reloj de drenaje/ingresos DURANTE el viaje: con FV_MAX menor los viajes duran más tiempo de sim;
+// esto devuelve muertes/min y población al nivel de main sin tocar TRAVEL_SLOW (ver REPORTE_VEL.md).
+export const TRAVEL_DRAIN_K = 0.8
 export const esVacio = (seg) => !!seg?.air
 const LANE_EASE = 3.5 // rapidez con la que la ballita sigue el vaivén de su carril
 const RAIL_EASE = 6 // rapidez con la que se pega a la pared (o se separa en el aire)
@@ -438,7 +453,7 @@ export class Sim {
   // Previsión de un viaje (fórmulas de planUtility): duración real en s, y cambio de energía y puntos.
   prevision(b, way, route) {
     const eta = this.etaRuta(b, route)
-    return { seg: eta / TRAVEL_SLOW, dE: -(eta * DRAIN_E + route.length * TRAVEL_E_LEN * way.theme.ecost), dP: eta * (way.theme.pps * PPS_K - DRAIN_P) }
+    return { seg: eta / TRAVEL_SLOW, dE: -(eta * DRAIN_E * TRAVEL_DRAIN_K + route.length * TRAVEL_E_LEN * way.theme.ecost), dP: eta * TRAVEL_DRAIN_K * (way.theme.pps * PPS_K - DRAIN_P) }
   }
 
   say(b, event, ctx = {}) {
@@ -477,8 +492,9 @@ export class Sim {
     }
     b.age += dt
     const sd = b.phase === 'travel' ? dt * TRAVEL_SLOW : dt // tiempo de simulación del viaje
-    b.e -= DRAIN_E * sd
-    b.p -= DRAIN_P * sd
+    const sdr = b.phase === 'travel' ? sd * TRAVEL_DRAIN_K : sd // reloj de drenaje (ver TRAVEL_DRAIN_K)
+    b.e -= DRAIN_E * sdr
+    b.p -= DRAIN_P * sdr
     b.timer = Math.max(0, b.timer - dt)
     if (b.react && b.react.until < this.t) b.react = null
 
@@ -630,8 +646,8 @@ export class Sim {
     const obs = route.segments.slice(1, -1)
     const len = route.length * halfFactor
     const eta = this.etaRuta(b, route, halfFactor)
-    const costE = eta * DRAIN_E + len * TRAVEL_E_LEN * way.theme.ecost
-    const circuitP = (eta * way.theme.pps * PPS_K) / 10
+    const costE = eta * DRAIN_E * TRAVEL_DRAIN_K + len * TRAVEL_E_LEN * way.theme.ecost
+    const circuitP = (eta * TRAVEL_DRAIN_K * way.theme.pps * PPS_K) / 10
 
     const remE = b.e - costE
     const hunger = clamp((55 - b.e) / 55, 0, 1)
@@ -730,9 +746,9 @@ export class Sim {
   }
 
   // ───────────── circuito: rodar por los tubos ─────────────
-  eta(b, way) { const route = b.plannedRoute || way.routes?.[0]; return route ? this.etaRuta(b, route) : way.length / (V_MIN + (V_MAX - V_MIN) * this.autoRitmo(b, null)) }
+  eta(b, way) { const route = b.plannedRoute || way.routes?.[0]; return route ? this.etaRuta(b, route) : way.length / (FV_MIN + (FV_MAX - FV_MIN) * this.autoRitmo(b, null)) }
   velocidadObjetivo(b, seg) {
-    return esVacio(seg) ? V_MAX * V_VACIO_K : V_MIN + (V_MAX - V_MIN) * (b.ctrl && b.ritmo != null ? b.ritmo : this.autoRitmo(b, seg))
+    return esVacio(seg) ? FV_MAX * V_VACIO_K : FV_MIN + (FV_MAX - FV_MIN) * (b.ctrl && b.ritmo != null ? b.ritmo : this.autoRitmo(b, seg))
   }
   etaRuta(b, route, fraction = 1) {
     const segmentos = route.segments
@@ -741,10 +757,10 @@ export class Sim {
     return route.length * fraction / Math.max(1, distancia / Math.max(1e-6, tiempo))
   }
   autoRitmo(b, seg) {
-    let r = 0.35 + 0.4 * b.genome.traits.velocidad
-    if (['horquilla', 'rizo', 'sacacorchos', 'espiral', 'embudo'].includes(seg?.kind)) r *= 0.65
-    else if (seg?.kind === 'recta') r = Math.min(1, r + 0.18)
-    return clamp(r, 0, 1)
+    let r = 0.45 + 0.2 * b.genome.traits.velocidad
+    if (KIND_LENTO.includes(seg?.kind)) r -= 0.12
+    else if (KIND_RAPIDO.includes(seg?.kind)) r += 0.12
+    return clamp(r, RITMO_AUTO_MIN, RITMO_AUTO_MAX)
   }
   enterSeg(b, seg) {
     const prev = b.phase === 'travel' ? b.seg : null
@@ -774,8 +790,8 @@ export class Sim {
       b.route = b.way.routes[seg.route]
       if (b.route !== prevRoute) b.visitedRoutes[b.route.idx] = (b.visitedRoutes[b.route.idx] || 0) + 1
     }
-    if (!prev) b.speed = V_MIN + (V_MAX - V_MIN) * (b.ctrl && b.ritmo != null ? b.ritmo : this.autoRitmo(b, seg))
-    else if (!esVacio(prev)) b.speed = clamp(b.speed, V_MIN, V_MAX)
+    if (!prev) b.speed = FV_MIN + (FV_MAX - FV_MIN) * (b.ctrl && b.ritmo != null ? b.ritmo : this.autoRitmo(b, seg))
+    else if (!esVacio(seg)) b.speed = clamp(b.speed, FV_MIN, FV_MAX) // sale de vacío: el frenado previo ya lo dejó cerca
     if (WOW.includes(seg.kind)) this.say(b, seg.kind)
   }
 
@@ -817,7 +833,7 @@ export class Sim {
     const L = b.way
     let s = b.seg
     b.e -= TRAVEL_E_LEN * L.theme.ecost * b.speed * dt
-    b.p += L.theme.pps * PPS_K * dt
+    b.p += L.theme.pps * PPS_K * dt * TRAVEL_DRAIN_K
     if (b.flight) return this.flightStep(b, s, dt)
 
     let t0 = b.segT
@@ -837,10 +853,11 @@ export class Sim {
     b.slope = (T.y - b.wall.y * rs) / Math.hypot(1, rs)
     // velocidad: la gravedad acelera al bajar y frena al subir; el tubo roza, el aire no
     const vacio = esVacio(s)
-    const objetivo = this.velocidadObjetivo(b, s)
-    const acel = vacio || b._vacioAnterior ? ACEL_VACIO : ACEL_RITMO
+    let objetivo = this.velocidadObjetivo(b, s)
+    // al final de un vacío que desemboca en detalle frena a tiempo para llegar a FV_MAX (v² = FV_MAX² + 2·a·distancia restante)
+    if (vacio && s.next.length && s.next.every((i) => !esVacio(b.way.segments[i]))) objetivo = Math.min(objetivo, Math.sqrt(FV_MAX * FV_MAX + 2 * ACEL_VACIO * (1 - b.segT) * laneLength(s, b.lane)))
+    const acel = vacio ? ACEL_VACIO : ACEL_RITMO
     b.speed += clamp(objetivo - b.speed, -acel * dt, acel * dt)
-    b._vacioAnterior = vacio
 
     // carril: la ballita va pegada a su pared (o vuela entre paredes si hay un mecanismo en curso)
     this.laneStep(b, s, dt)

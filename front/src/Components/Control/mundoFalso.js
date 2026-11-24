@@ -1,5 +1,5 @@
 // Implementación en memoria del contrato 2.4 (`mundo`) sobre Sim + SimMundo para probar P3 sin P1 ni P2.
-import { Sim, TRAVEL_SLOW, V_MIN, V_MAX, V_VACIO_K, esVacio, nombreUnico } from '../../Core/sim.js'
+import { Sim, TRAVEL_SLOW, TRAVEL_DRAIN_K, V_MIN, V_MAX, V_VACIO_K, nombreUnico } from '../../Core/sim.js'
 import { CARRILES, KINDS, TRACK_K, carrilLat, laneLength } from '../../Core/world.js'
 
 // Constantes de sim.js (no exportadas en main antes de P1) para calcular previsiones según 3.5.
@@ -40,11 +40,11 @@ function hashCorto(str) {
 export function previsionRuta(sim, b, way, route) {
   const obs = route.segments
   let distancia = 0; let tiempo = 0
-  for (const seg of obs) { const d = laneLength(seg, 0); const v = esVacio(seg) ? V_MAX * V_VACIO_K : V_MIN + (V_MAX - V_MIN) * (b.ctrl && b.ritmo != null ? b.ritmo : sim.autoRitmo(b, seg)); distancia += d; tiempo += d / v }
+  for (const seg of obs) { const d = laneLength(seg, 0); distancia += d; tiempo += d / sim.velocidadObjetivo(b, seg) }
   const velMedia = distancia / tiempo
   const eta = route.length / velMedia
-  const dE = -(eta * DRAIN_E + route.length * TRAVEL_E_LEN * way.theme.ecost)
-  const dP = eta * (way.theme.pps * PPS_K - DRAIN_P)
+  const dE = -(eta * DRAIN_E * TRAVEL_DRAIN_K + route.length * TRAVEL_E_LEN * way.theme.ecost)
+  const dP = eta * TRAVEL_DRAIN_K * (way.theme.pps * PPS_K - DRAIN_P)
   const duracion = eta / TRAVEL_SLOW
   return { eta, dE, dP, duracion }
 }

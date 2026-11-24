@@ -1,7 +1,6 @@
 // Protocolo del mundo compartido (docs/mundo_compartido.md, sección 2). Lo usan el servidor (back/mundo/servidor.mjs)
 // y el cliente (Core/mundo/remoto.js). Sin dependencias: solo lee campos de la ballita y devuelve datos planos.
 // Tramas de texto JSON; todo mensaje lleva `k`. Los del cliente pueden llevar `q`, que vuelve en `ok` o `error`.
-import { V_MIN, V_MAX, V_VACIO_K } from './sim.js'
 
 export const V = 1
 export const HZ = 30 // ticks por segundo del servidor
