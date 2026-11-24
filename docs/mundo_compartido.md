@@ -174,7 +174,7 @@ Versión del protocolo: `v = 1`. Tramas de texto JSON. Todo mensaje lleva `k` (t
 | `salirFila` | — | Quita su entrada de la fila. |
 | `tomar` | `b: number` (id de ballita) | Toma una ballita sin controlador. Errores: `no_existe`, `ocupada`, `ya_controlas`. |
 | `dejar` | `b: number` | Deja de controlar. Error: `no_controlas`. |
-| `decidir` | `b: number`, y cualquiera de `destino: number \| null` (idx de nodo), `ruta: { way: number, r: number } \| null` (idx global del sentido y número local de ruta), `carril: 0..4 \| null` | Fija o borra (`null`) decisiones «para la siguiente». Los campos ausentes no cambian. Errores: `no_controlas`, `destino`, `ruta`, `carril`. Responde `ok` con `dec` resultante. |
+| `decidir` | `b: number`, y cualquiera de `destino: number \| null` (idx de nodo), `ruta: { way: number, r: number } \| null` (idx global del sentido y número local de ruta), `carril: 0..4 \| null`, `ritmo: 0..1 \| null` | Fija o borra (`null`) decisiones para el siguiente viaje; `ritmo` se mantiene durante el control. Los campos ausentes no cambian. Errores: `no_controlas`, `destino`, `ruta`, `carril`, `ritmo`. Responde `ok` con `dec` resultante. |
 | `ping` | `c: number` (reloj del cliente, ms) | Responde `pong`. Cada 25 s. |
 
 Límites: 512 B por mensaje, 5 mensajes/s por conexión (exceso: `error: 'ritmo'`; reincidencia: cierre 1008).
@@ -183,7 +183,7 @@ Límites: 512 B por mensaje, 5 mensajes/s por conexión (exceso: `error: 'ritmo'
 
 | `k` | Campos |
 |---|---|
-| `hola` | `v`, `epoca: string` (cambia en cada arranque del servidor), `semilla: number`, `worldGen: number`, `picks: object[]`, `hz: 30`, `cada: 3` (ticks por instantánea), `n: number` (tick), `t: number` (segundos de sim), `yo: { corto: string }`, `b: Lenta[]` (cada una con `r: Rapida`), `fila: Fila[]`, `stats`, `feed`, `espectadores: number`, `reglas: { maxSinDecidir: 3, maxFila: 30, maxNombre: 16 }`, `activas: number[] \| null` (rutas activas: índices de `world.ways`, ordenados; `null` si las rutas dinámicas están apagadas; sección 9) |
+| `hola` | `v`, `epoca: string` (cambia en cada arranque del servidor), `semilla: number`, `worldGen: number`, `picks: object[]`, `hz: 30`, `cada: 3` (ticks por instantánea), `n: number` (tick), `t: number` (segundos de sim), `yo: { corto: string }`, `b: Lenta[]` (cada una con `r: Rapida`), `fila: Fila[]`, `stats`, `feed`, `espectadores: number`, `reglas: { maxSinDecidir: 3, maxFila: 30, maxNombre: 16, vel: { min, max, vacioK } }`, `activas: number[] \| null` (rutas activas: índices de `world.ways`, ordenados; `null` si las rutas dinámicas están apagadas; sección 9) |
 | `i` | `n`, `t`, `b: Rapida[]` — 10 Hz |
 | `d` | `n`, y solo lo que cambió: `b?: Partial<Lenta>[]` (cada una con `id`), `nace?: Lenta[]` (con `r`), `fila?: Fila[]` (completa), `stats?`, `feed?`, `espectadores?`, `ev?` (eventos de control: `entra`, `libre` e `invalida { b, que: string[] }`), `rutas?: { on: number[], off: number[] }` (rutas que aparecen y desaparecen; sección 9). Se envía **antes** de la `i` del mismo tick. |
 | `ok` | `q`, y según el caso `puesto?: number`, `dec?: Dec` |
@@ -195,7 +195,7 @@ Una ballita deja de existir cuando una `i` ya no trae su id (tras pasar por la f
 
 `Fila = { nombre: string, de: string (corto), t: number }`, en orden (el índice 0 es la siguiente en entrar).
 
-`Dec = { destino?: number, ruta?: { way: number, r: number }, carril?: number }`.
+`Dec = { destino?: number, ruta?: { way: number, r: number }, carril?: number, ritmo?: number \| null }`. `ritmo` acepta un número finito entre 0 y 1 o `null` (automático), se manda en el mismo `decidir` que los demás campos y persiste mientras dure el control. `Lenta.ritmo` publica esa consigna (`null` si es automática); no agrega campos a `Rapida`. En tramos con detalle, `reglas.vel.min/max` son u/s y limitan la consigna; en tramos `air`, el objetivo sube a `max * vacioK` aunque exista control.
 
 **`Rapida`** — tupla posicional (índices fijos; codificador y decodificador en `front/src/Core/protocolo.js`):
 
@@ -253,7 +253,7 @@ Mundo = {
   yo: { corto: string },
   fila: Fila[],               // cada entrada con `mia: boolean`
   espectadores: number,
-  reglas: { maxSinDecidir, maxFila, maxNombre },
+  reglas: { maxSinDecidir, maxFila, maxNombre, vel: { min, max, vacioK } },
   puede: { velocidad: boolean },                    // false en remoto: el Hud oculta el control de velocidad
   nombreSugerido(): string,                         // nombreUnico(Math.random, nombres en uso)
   formar(nombre): Promise<{ ok, puesto?, error? }>,
@@ -378,10 +378,10 @@ energía, puntos y compañeras cambian). El carril por defecto es «al azar».
 
 ### 3.5 Tarjetas, vista previa y lo que se muestra al pasar el cursor
 
-`mundo.opciones(b)` devuelve todo ya calculado. Fórmulas de previsión (las de `planUtility`, en segundos de sim):
-`eta = route.length / (cruise(b)·TUBE_SPEED_K·velMedia + 8·TRACK_K)` con `velMedia` = media de `speedK` de los 6
-obstáculos; `dE = −(eta·DRAIN_E + route.length·TRAVEL_E_LEN·theme.ecost)`; `dP = eta·(theme.pps·PPS_K − DRAIN_P)`;
-duración real ≈ `eta / TRAVEL_SLOW`.
+`mundo.opciones(b)` devuelve todo ya calculado. La previsión usa la media armónica ponderada por longitud de la velocidad objetivo
+de cada tramo (`V_MIN..V_MAX`, o `V_MAX·V_VACIO_K` si es vacío); para control con consigna toma `b.ritmo`.
+`eta` está en segundos de sim: `eta = route.length / velMedia`; `dE = −(eta·DRAIN_E + route.length·TRAVEL_E_LEN·theme.ecost)`;
+`dP = eta·(theme.pps·PPS_K − DRAIN_P)`; duración real ≈ `eta / TRAVEL_SLOW`.
 
 **Planeta** (una tarjeta por cada `way` de `world.waysFrom[origen]`):
 
@@ -448,7 +448,7 @@ decidir(id, espectador, dec) -> { ok: true, dec } | { ok: false, error: 'no_cont
 origenSiguiente(b)         -> idx de nodo desde el que saldrá el siguiente viaje
 predecir(b)                -> { way, route } | null     // sin ruido y sin consumir rng (como probWays)
 prevision(b, way, route)   -> { seg, dE, dP }           // fórmulas de 3.5; también exportar DRAIN_E, DRAIN_P,
-                                                        // TRAVEL_E_LEN, PPS_K, TUBE_SPEED_K
+                                                        // TRAVEL_E_LEN, PPS_K, V_MIN, V_MAX, V_VACIO_K
 // Métodos existentes que cambian
 spawn()        // si hay fila: toma la primera ANTES de generar el nombre (así `say('nace')` y hooks.nace ven el nombre
                // real; el prototipo lo renombra después, eso no vale en producción); asigna formadaPor y ctrl

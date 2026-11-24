@@ -3,11 +3,8 @@
 //
 // ═══════════════════════════ CONTRATO: BALLITA ═══════════════════════════
 // (la forma del mundo y WORLD_SCALE/TUBE_SCALE están al inicio de world.js)
-// Escala temporal:
-//   TIME_SCALE (4.5): factor objetivo de duración real de viaje (antes 2.5; ver TRAVEL_SLOW). Factor de duración de viaje por circuito (~2-3x más tiempo para
-//                     disfrutar cada tramo). Los costos por segundo (DRAIN_E, DRAIN_P, PPS_K) y por
-//                     unidad de longitud (TRAVEL_E_LEN), así como FRIC/VMAX, están calibrados para
-//                     caminos largos sin agotar energía ni romper la selección natural.
+// TIME_SCALE (4.5) conserva la escala histórica del mapa. El multiplicador de viaje se calibra aparte
+// para que la consigna nueva mantenga duraciones y drenajes compatibles con la simulación anterior.
 // b = {
 //   id, name, gen, arch { key, hi, title }, genome, p, e (0..100), age, visits, score, cause, bornAt,
 //   genome: { traits { valentia, curiosidad, apetito, sociabilidad, animo, velocidad }, hue,
@@ -62,8 +59,7 @@ import { voice, moodOf, archetype } from './personality.js'
 
 export const POP = 10
 export const TIME_SCALE = 4.5
-// El viaje por tubos corre en cámara lenta: física, drenajes y mecanismos avanzan TRAVEL_SLOW s por segundo real,
-// así el equilibrio (energía/puntos por tramo) queda igual que con la escala 2.5 calibrada.
+// Segundos de simulación de viaje por segundo real; compensa la menor velocidad física en tramos con detalle.
 export const TRAVEL_SLOW = 1.5
 const TRAITS = ['valentia', 'curiosidad', 'apetito', 'sociabilidad', 'animo', 'velocidad']
 const GENES = ['prefs', 'ways', 'routes', 'kinds']
@@ -91,7 +87,7 @@ export const TRAVEL_E_LEN = 0.0055 / TRACK_K // energía por unidad de distancia
 export const PPS_K = 0.35 / 2.5 // escala de los puntos/s del tema
 const MAP_SPEED_K = (SIZE_K / 2.5) * 1.42 * 1.14 // SIZE_K ya lleva ANCHO_K (1.52); 1.14 = el extra de `spread` de las rutas en world.js (los viajes duraban 142.6 s; meta: la duración de main) // compensa la ampliación de arcos, alturas y desvíos de rutas
 // Física del tubo. Distancias, velocidades y aceleraciones escalan con el trazado (TRACK_K): mismos tiempos de carrera.
-export const TUBE_SPEED_K = 2.4 // escala la velocidad base dentro de los tubos largos (~900u)
+export const TUBE_SPEED_K = 2.4 // coeficiente histórico exportado; la consigna actual usa V_MIN/V_MAX
 // Base medida en main con semilla 369 durante 10 min: mediana de detalle 139.75 u/s.
 // V_MAX = 55 % de esa mediana; la rampa limita el cambio al 15 % de V_MAX por segundo.
 export const V_MAX = 76.86
@@ -441,8 +437,7 @@ export class Sim {
 
   // Previsión de un viaje (fórmulas de planUtility): duración real en s, y cambio de energía y puntos.
   prevision(b, way, route) {
-    const obs = route.segments.slice(1, -1)
-    const eta = route.length / (V_MIN + (V_MAX - V_MIN) * 0.5)
+    const eta = this.etaRuta(b, route)
     return { seg: eta / TRAVEL_SLOW, dE: -(eta * DRAIN_E + route.length * TRAVEL_E_LEN * way.theme.ecost), dP: eta * (way.theme.pps * PPS_K - DRAIN_P) }
   }
 
@@ -634,7 +629,7 @@ export class Sim {
     const g = b.genome; const t = g.traits
     const obs = route.segments.slice(1, -1)
     const len = route.length * halfFactor
-    const eta = len / (V_MIN + (V_MAX - V_MIN) * this.autoRitmo(b, route.segments[Math.floor(route.segments.length / 2)]))
+    const eta = this.etaRuta(b, route, halfFactor)
     const costE = eta * DRAIN_E + len * TRAVEL_E_LEN * way.theme.ecost
     const circuitP = (eta * way.theme.pps * PPS_K) / 10
 
@@ -735,7 +730,16 @@ export class Sim {
   }
 
   // ───────────── circuito: rodar por los tubos ─────────────
-  eta(b, way) { return way.length / (V_MIN + (V_MAX - V_MIN) * this.autoRitmo(b, way.routes?.[0]?.segments?.[1])) }
+  eta(b, way) { const route = b.plannedRoute || way.routes?.[0]; return route ? this.etaRuta(b, route) : way.length / (V_MIN + (V_MAX - V_MIN) * this.autoRitmo(b, null)) }
+  velocidadObjetivo(b, seg) {
+    return esVacio(seg) ? V_MAX * V_VACIO_K : V_MIN + (V_MAX - V_MIN) * (b.ctrl && b.ritmo != null ? b.ritmo : this.autoRitmo(b, seg))
+  }
+  etaRuta(b, route, fraction = 1) {
+    const segmentos = route.segments
+    let distancia = 0; let tiempo = 0
+    for (const seg of segmentos) { const d = laneLength(seg, 0); distancia += d; tiempo += d / this.velocidadObjetivo(b, seg) }
+    return route.length * fraction / Math.max(1, distancia / Math.max(1e-6, tiempo))
+  }
   autoRitmo(b, seg) {
     let r = 0.35 + 0.4 * b.genome.traits.velocidad
     if (['horquilla', 'rizo', 'sacacorchos', 'espiral', 'embudo'].includes(seg?.kind)) r *= 0.65
@@ -833,7 +837,7 @@ export class Sim {
     b.slope = (T.y - b.wall.y * rs) / Math.hypot(1, rs)
     // velocidad: la gravedad acelera al bajar y frena al subir; el tubo roza, el aire no
     const vacio = esVacio(s)
-    const objetivo = vacio ? V_MAX * V_VACIO_K : V_MIN + (V_MAX - V_MIN) * (b.ctrl && b.ritmo != null ? b.ritmo : this.autoRitmo(b, s))
+    const objetivo = this.velocidadObjetivo(b, s)
     const acel = vacio || b._vacioAnterior ? ACEL_VACIO : ACEL_RITMO
     b.speed += clamp(objetivo - b.speed, -acel * dt, acel * dt)
     b._vacioAnterior = vacio

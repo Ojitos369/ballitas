@@ -8,7 +8,7 @@ export default function Velocidad({ mundo, ballita }) {
   useEffect(() => {
     if (!controlada) return
     const tecla = (e) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target?.tagName)) return
+      if (e.altKey || e.ctrlKey || e.metaKey || (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target?.tagName) && !(e.target?.tagName === 'INPUT' && e.target?.type === 'range'))) return
       if (e.key.toLowerCase() === 'w' || e.key === 'ArrowUp') { e.preventDefault(); fijar(Math.min(1, (ritmo ?? 0.5) + 0.1)) }
       if (e.key.toLowerCase() === 's' || e.key === 'ArrowDown') { e.preventDefault(); fijar(Math.max(0, (ritmo ?? 0.5) - 0.1)) }
     }

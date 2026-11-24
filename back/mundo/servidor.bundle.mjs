@@ -29,9 +29,9 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/constants.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/constants.js
 var require_constants = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/constants.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/constants.js"(exports, module) {
     "use strict";
     var BINARY_TYPES = ["nodebuffer", "arraybuffer", "fragments"], hasBlob = typeof Blob < "u";
     hasBlob && BINARY_TYPES.push("blob");
@@ -51,9 +51,9 @@ var require_constants = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/buffer-util.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/buffer-util.js
 var require_buffer_util = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/buffer-util.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/buffer-util.js"(exports, module) {
     "use strict";
     var { websocketMask, websocketUnmask } = __require("http"), { EMPTY_BUFFER } = require_constants(), FastBuffer = Buffer[Symbol.species];
     function concat(list, totalLength) {
@@ -108,9 +108,9 @@ var require_buffer_util = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/limiter.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/limiter.js
 var require_limiter = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/limiter.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/limiter.js"(exports, module) {
     "use strict";
     var kDone = Symbol("kDone"), kRun = Symbol("kRun"), Limiter = class {
       /**
@@ -149,9 +149,9 @@ var require_limiter = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/permessage-deflate.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/permessage-deflate.js
 var require_permessage_deflate = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/permessage-deflate.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/permessage-deflate.js"(exports, module) {
     "use strict";
     var zlib = __require("zlib"), bufferUtil = require_buffer_util(), Limiter = require_limiter(), { kStatusCode } = require_constants(), FastBuffer = Buffer[Symbol.species], TRAILER = Buffer.from([0, 0, 255, 255]), kPerMessageDeflate = Symbol("permessage-deflate"), kTotalLength = Symbol("total-length"), kCallback = Symbol("callback"), kBuffers = Symbol("buffers"), kError = Symbol("error"), zlibLimiter, PerMessageDeflate2 = class {
       /**
@@ -409,9 +409,9 @@ var require_permessage_deflate = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/validation.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/validation.js
 var require_validation = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/validation.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/validation.js"(exports, module) {
     "use strict";
     var { isUtf8 } = __require("buffer"), { hasBlob } = require_constants(), tokenChars = [
       0,
@@ -601,9 +601,9 @@ var require_validation = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/receiver.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/receiver.js
 var require_receiver = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/receiver.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/receiver.js"(exports, module) {
     "use strict";
     var { Writable } = __require("stream"), PerMessageDeflate2 = require_permessage_deflate(), {
       BINARY_TYPES,
@@ -1102,9 +1102,9 @@ var require_receiver = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/sender.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/sender.js
 var require_sender = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/sender.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/sender.js"(exports, module) {
     "use strict";
     var { Duplex } = __require("stream"), { randomFillSync } = __require("crypto"), {
       types: { isUint8Array }
@@ -1396,9 +1396,9 @@ var require_sender = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/event-target.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/event-target.js
 var require_event_target = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/event-target.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/event-target.js"(exports, module) {
     "use strict";
     var { kForOnEventAttribute, kListener } = require_constants(), kCode = Symbol("kCode"), kData = Symbol("kData"), kError = Symbol("kError"), kMessage = Symbol("kMessage"), kReason = Symbol("kReason"), kTarget = Symbol("kTarget"), kType = Symbol("kType"), kWasClean = Symbol("kWasClean"), Event = class {
       /**
@@ -1591,9 +1591,9 @@ var require_event_target = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/extension.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/extension.js
 var require_extension = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/extension.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/extension.js"(exports, module) {
     "use strict";
     var { tokenChars } = require_validation();
     function push(dest, name, elem) {
@@ -1676,9 +1676,9 @@ var require_extension = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/websocket.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/websocket.js
 var require_websocket = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/websocket.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/websocket.js"(exports, module) {
     "use strict";
     var EventEmitter = __require("events"), https = __require("https"), http2 = __require("http"), net = __require("net"), querystring = __require("querystring"), tls = __require("tls"), { randomBytes: randomBytes2, createHash: createHash2 } = __require("crypto"), { Duplex, Readable } = __require("stream"), { URL: URL2 } = __require("url"), PerMessageDeflate2 = require_permessage_deflate(), Receiver2 = require_receiver(), Sender2 = require_sender(), { isBlob } = require_validation(), {
       BINARY_TYPES,
@@ -2284,9 +2284,9 @@ var require_websocket = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/stream.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/stream.js
 var require_stream = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/stream.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/stream.js"(exports, module) {
     "use strict";
     var WebSocket2 = require_websocket(), { Duplex } = __require("stream");
     function emitClose(stream) {
@@ -2350,9 +2350,9 @@ var require_stream = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/subprotocol.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/subprotocol.js
 var require_subprotocol = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/subprotocol.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/subprotocol.js"(exports, module) {
     "use strict";
     var { tokenChars } = require_validation();
     function parse(header) {
@@ -2385,9 +2385,9 @@ var require_subprotocol = __commonJS({
   }
 });
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/websocket-server.js
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/websocket-server.js
 var require_websocket_server = __commonJS({
-  "front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/websocket-server.js"(exports, module) {
+  "node_modules/.pnpm/ws@8.23.0/node_modules/ws/lib/websocket-server.js"(exports, module) {
     "use strict";
     var EventEmitter = __require("events"), http2 = __require("http"), { Duplex } = __require("stream"), { createHash: createHash2 } = __require("crypto"), extension2 = require_extension(), PerMessageDeflate2 = require_permessage_deflate(), subprotocol2 = require_subprotocol(), WebSocket2 = require_websocket(), { CLOSE_TIMEOUT, GUID, kWebSocket } = require_constants(), keyRegex = /^[+/0-9A-Za-z]{22}==$/, RUNNING = 0, CLOSING = 1, CLOSED = 2, WebSocketServer2 = class extends EventEmitter {
       /**
@@ -2702,7 +2702,7 @@ var require_websocket_server = __commonJS({
   }
 });
 
-// back/mundo/servidor.mjs
+// ../back/mundo/servidor.mjs
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -2710,10 +2710,10 @@ import { createHash, randomBytes } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { performance as performance2 } from "node:perf_hooks";
 
-// front/node_modules/.pnpm/ws@8.23.0/node_modules/ws/wrapper.mjs
+// node_modules/.pnpm/ws@8.23.0/node_modules/ws/wrapper.mjs
 var import_stream = __toESM(require_stream(), 1), import_extension = __toESM(require_extension(), 1), import_permessage_deflate = __toESM(require_permessage_deflate(), 1), import_receiver = __toESM(require_receiver(), 1), import_sender = __toESM(require_sender(), 1), import_subprotocol = __toESM(require_subprotocol(), 1), import_websocket = __toESM(require_websocket(), 1), import_websocket_server = __toESM(require_websocket_server(), 1);
 
-// front/node_modules/.pnpm/three@0.180.0/node_modules/three/build/three.core.js
+// node_modules/.pnpm/three@0.180.0/node_modules/three/build/three.core.js
 var NeverDepth = 0, AlwaysDepth = 1, LessDepth = 2, LessEqualDepth = 3, EqualDepth = 4, GreaterEqualDepth = 5, GreaterDepth = 6, NotEqualDepth = 7;
 var UVMapping = 300;
 var RepeatWrapping = 1e3, ClampToEdgeWrapping = 1001, MirroredRepeatWrapping = 1002;
@@ -9008,7 +9008,7 @@ typeof __THREE_DEVTOOLS__ < "u" && __THREE_DEVTOOLS__.dispatchEvent(new CustomEv
 } }));
 typeof window < "u" && (window.__THREE__ ? console.warn("WARNING: Multiple instances of Three.js being imported.") : window.__THREE__ = "180");
 
-// front/node_modules/.pnpm/three@0.180.0/node_modules/three/build/three.module.js
+// node_modules/.pnpm/three@0.180.0/node_modules/three/build/three.module.js
 var alphahash_fragment = `#ifdef USE_ALPHAHASH
 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
 #endif`, alphahash_pars_fragment = `#ifdef USE_ALPHAHASH
@@ -13152,7 +13152,7 @@ var reversedFuncs = {
   [GreaterEqualDepth]: LessEqualDepth
 };
 
-// front/src/Core/world.js
+// src/Core/world.js
 var WORLD_SCALE = 2.8, TUBE_SCALE = 1.8, SIZE_K = 2.8 * 1.52, ANCHO_K = 1.52, AK = ANCHO_K, TRACK_K = 4.7, TK = TRACK_K, WS = WORLD_SCALE * TK, NODE_R = 8.5 * TK, BALL_R = 0.4, MIN_GAP_K = 1.5, Y = new Vector3(0, 1, 0), X = new Vector3(1, 0, 0), TAU = Math.PI * 2;
 var DIAG = { on: !1, rechazos: {} }, rej = (k) => (DIAG.on && (DIAG.rechazos[k] = (DIAG.rechazos[k] || 0) + 1), null);
 function mulberry32(a) {
@@ -15142,7 +15142,7 @@ function indexarColisiones(world, S = braidRibbons(world)) {
   return world.colision = { libre, cercano }, world.colision;
 }
 
-// front/src/Core/personality.js
+// src/Core/personality.js
 var TRAIT_LABEL = {
   valentia: ["Miedosa", "Valiente"],
   curiosidad: ["Rutinaria", "Curiosa"],
@@ -15215,8 +15215,10 @@ function moodOf(b) {
   return b.p < 18 && b.e < 18 ? "asustada" : b.p < 30 && b.e < 30 ? "mareada" : b.e < 30 ? "cansada" : b.p < 30 ? "preocupada" : b.p > 80 && b.e > 70 ? "euforica" : "feliz";
 }
 
-// front/src/Core/sim.js
-var POP = 10, TIME_SCALE = 4.5, TRAVEL_SLOW = 2.5 / TIME_SCALE, TRAITS = ["valentia", "curiosidad", "apetito", "sociabilidad", "animo", "velocidad"], GENES = ["prefs", "ways", "routes", "kinds"], DRAIN_E = 0.22, DRAIN_P = 0.25, MAX_SIN_DECIDIR = 3, MAX_FILA = 30, MAX_NOMBRE = 16, GRACIA_DESCONEXION = 60, MAX_CONTROL_POR_ESPECTADOR = 1, MAX_FILA_POR_ESPECTADOR = 1, RUTAS_DINAMICAS = !0, MIN_SALIDAS = 2, RUTAS_FRAC_MIN = 0.4, RUTAS_FRAC_MAX = 0.6, T_SIN_USO = 90, T_APARECE = 30, limpiarNombre = (nombre) => String(nombre ?? "").replace(/[^\p{L}\p{N} _-]/gu, "").replace(/\s+/g, " ").trim().slice(0, MAX_NOMBRE).trim(), TRAVEL_E_LEN = 55e-4 / TRACK_K, PPS_K = 0.35 / 2.5, MAP_SPEED_K = SIZE_K / 2.5 * 1.42 * 1.14, TUBE_SPEED_K = 2.4, GRAV2 = 24 * TRACK_K, FRIC = 0.14, VMAX = 48 * TRACK_K * MAP_SPEED_K, LANE_EASE = 3.5, RAIL_EASE = 6, G_WALL = 24 * TRACK_K, BOUNCE = 0.35, LAT_K = 30, LAT_C = 7, LAT_EDGE = 0.4, RACE_GAP = 2.5, WOW = ["canon", "trampolin", "rizo", "caida", "embudo", "geiser", "erupcion", "turbina", "hielo_resbaloso", "pantano", "portal", "cascada"], FALLBACK_VOICES = {
+// src/Core/sim.js
+var POP = 10;
+var TRAVEL_SLOW = 1.5, TRAITS = ["valentia", "curiosidad", "apetito", "sociabilidad", "animo", "velocidad"], GENES = ["prefs", "ways", "routes", "kinds"], DRAIN_E = 0.22, DRAIN_P = 0.25, MAX_SIN_DECIDIR = 3, MAX_FILA = 30, MAX_NOMBRE = 16, GRACIA_DESCONEXION = 60, MAX_CONTROL_POR_ESPECTADOR = 1, MAX_FILA_POR_ESPECTADOR = 1, RUTAS_DINAMICAS = !0, MIN_SALIDAS = 2, RUTAS_FRAC_MIN = 0.4, RUTAS_FRAC_MAX = 0.6, T_SIN_USO = 90, T_APARECE = 30, limpiarNombre = (nombre) => String(nombre ?? "").replace(/[^\p{L}\p{N} _-]/gu, "").replace(/\s+/g, " ").trim().slice(0, MAX_NOMBRE).trim(), TRAVEL_E_LEN = 55e-4 / TRACK_K, PPS_K = 0.35 / 2.5, MAP_SPEED_K = SIZE_K / 2.5 * 1.42 * 1.14;
+var V_MAX = 76.86, V_MIN = V_MAX * 0.4, V_VACIO_K = 3, ACEL_RITMO = V_MAX * 0.15, ACEL_VACIO = V_MAX * V_VACIO_K * 2, esVacio = (seg) => !!seg?.air, LANE_EASE = 3.5, RAIL_EASE = 6, G_WALL = 24 * TRACK_K, BOUNCE = 0.35, LAT_K = 30, LAT_C = 7, LAT_EDGE = 0.4, RACE_GAP = 2.5, WOW = ["canon", "trampolin", "rizo", "caida", "embudo", "geiser", "erupcion", "turbina", "hielo_resbaloso", "pantano", "portal", "cascada"], FALLBACK_VOICES = {
   geiser: ["\xA1Al chorro del g\xE9iser!", "\xA1Arriba voy!"],
   erupcion: ["\xA1Erupci\xF3n! \xA1A volar!", "\xA1El cr\xE1ter me lanza!"],
   turbina: ["\xA1Viento de lado!", "\xA1Qu\xE9 impulso!"],
@@ -15418,6 +15420,7 @@ var Sim = class {
       react: null,
       mood: "feliz",
       speed: 0,
+      ritmo: null,
       cause: null
     };
     return b.arch = archetype(genome), this.ballitas.push(b), this.stats.nacidas++, this.stats.genMax = Math.max(this.stats.genMax, gen), this.say(b, "nace"), this.hooks.nace?.(b), f && this.hooks.entra?.(b, f.espectador), b;
@@ -15447,7 +15450,7 @@ var Sim = class {
   }
   dejar(id, espectador, motivo = "dejar") {
     let b = this.ballitas.find((o) => o.id === id);
-    return !b || !b.ctrl || b.ctrl !== espectador ? { ok: !1, error: "no_controlas" } : (b.ctrl = null, b.dec = {}, b.sinDecidir = 0, this.hooks.libre?.(b, motivo), { ok: !0 });
+    return !b || !b.ctrl || b.ctrl !== espectador ? { ok: !1, error: "no_controlas" } : (b.ctrl = null, b.dec = {}, b.ritmo = null, b.sinDecidir = 0, this.hooks.libre?.(b, motivo), { ok: !0 });
   }
   // Nodo desde el que saldrá el siguiente viaje: el actual, o el de llegada si ya va de camino.
   origenSiguiente(b) {
@@ -15470,6 +15473,10 @@ var Sim = class {
         if (!w || !Number.isInteger(dec.ruta.r) || !w.routes[dec.ruta.r]) return { ok: !1, error: "ruta" };
         n.ruta = { way: w.idx, r: dec.ruta.r }, n.destino = w.to;
       }
+    if (dec && "ritmo" in dec) {
+      if (dec.ritmo !== null && (!Number.isFinite(dec.ritmo) || dec.ritmo < 0 || dec.ritmo > 1)) return { ok: !1, error: "ritmo" };
+      b.ritmo = dec.ritmo, b.ritmoDecidido = !0;
+    }
     if (dec && "carril" in dec)
       if (dec.carril == null) delete n.carril;
       else {
@@ -15506,7 +15513,7 @@ var Sim = class {
   }
   // Previsión de un viaje (fórmulas de planUtility): duración real en s, y cambio de energía y puntos.
   prevision(b, way, route) {
-    let obs = route.segments.slice(1, -1), vel = obs.reduce((s, o) => s + (o.speedK ?? 1), 0) / Math.max(1, obs.length), eta = route.length / (this.cruise(b) * TUBE_SPEED_K * vel + 8 * TRACK_K);
+    let eta = this.etaRuta(b, route);
     return { seg: eta / TRAVEL_SLOW, dE: -(eta * DRAIN_E + route.length * TRAVEL_E_LEN * way.theme.ecost), dP: eta * (way.theme.pps * PPS_K - DRAIN_P) };
   }
   say(b, event, ctx = {}) {
@@ -15561,7 +15568,7 @@ var Sim = class {
   }
   watch(b) {
     if (b.e <= 0 || b.p <= 0) {
-      b.cause = b.e <= 0 ? "energ\xEDa" : "puntos", this.say(b, "muere"), b.phase = "dying", b.timer = 1.4, b.speed = 0, b.mood = "asustada", this.pool.push({ id: b.id, genome: b.genome, gen: b.gen, fitness: b.age + b.score * 0.2 }), this.pool.sort((x, y) => y.fitness - x.fitness), this.pool.length = Math.min(this.pool.length, 24), this.stats.muertas++, b.ctrl && (b.ctrl = null, b.dec = {}, this.hooks.libre?.(b, "muerte")), this.hooks.muere?.(b), this.stats.mejorEdad = Math.max(this.stats.mejorEdad, b.age), this.feed.unshift({ t: this.t, text: `${b.name} muri\xF3 por falta de ${b.cause} (${Math.round(b.age)}s)` }), this.feed.length = Math.min(this.feed.length, 8);
+      b.cause = b.e <= 0 ? "energ\xEDa" : "puntos", this.say(b, "muere"), b.phase = "dying", b.timer = 1.4, b.speed = 0, b.mood = "asustada", this.pool.push({ id: b.id, genome: b.genome, gen: b.gen, fitness: b.age + b.score * 0.2 }), this.pool.sort((x, y) => y.fitness - x.fitness), this.pool.length = Math.min(this.pool.length, 24), this.stats.muertas++, b.ctrl && (b.ctrl = null, b.dec = {}, b.ritmo = null, this.hooks.libre?.(b, "muerte")), this.hooks.muere?.(b), this.stats.mejorEdad = Math.max(this.stats.mejorEdad, b.age), this.feed.unshift({ t: this.t, text: `${b.name} muri\xF3 por falta de ${b.cause} (${Math.round(b.age)}s)` }), this.feed.length = Math.min(this.feed.length, 8);
       return;
     }
     b.e < 25 && !b.flags.hambre && (b.flags.hambre = !0, this.say(b, "hambre")), b.e > 40 && (b.flags.hambre = !1), b.p < 25 && !b.flags.miedo && (b.flags.miedo = !0, this.say(b, "miedo")), b.p > 40 && (b.flags.miedo = !1), b.mood = b.react ? b.react.mood : moodOf(b);
@@ -15637,7 +15644,7 @@ var Sim = class {
   // Utilidad anticipada de recorrer `route` de `way` y visitar `nextDest` al llegar.
   // `ruido` false: el término aleatorio se sustituye por su media y NO consume la RNG (solo para predecir, ver probWays).
   planUtility(b, way, route, nextDest, peers, halfFactor = 1, ruido = !0) {
-    let g = b.genome, t = g.traits, obs = route.segments.slice(1, -1), avgSpeedK = obs.reduce((s, o) => s + (o.speedK ?? 1), 0) / Math.max(1, obs.length), len = route.length * halfFactor, eta = len / (this.cruise(b) * TUBE_SPEED_K * avgSpeedK + 8 * TRACK_K), costE = eta * DRAIN_E + len * TRAVEL_E_LEN * way.theme.ecost, circuitP = eta * way.theme.pps * PPS_K / 10, remE = b.e - costE, hunger = clamp3((55 - b.e) / 55, 0, 1), needP = clamp3((65 - b.p) / 65, 0, 1), destE = nextDest ? nextDest.de * (0.35 + hunger * 1.6) * (0.4 + t.apetito) / 22 : 0, destP = nextDest ? nextDest.dp * (0.45 + needP * 1.3) / 22 : 0, survival = remE < 8 ? -4.5 : remE < 18 ? -1.5 : 0, riskLevel = (way.theme.risk + (route.profile?.thrill ?? 0.5)) * 0.5, riskScore = (t.valentia - 0.45) * riskLevel * 1.8 - (b.p < 28 ? riskLevel * 0.8 : 0), seenRoute = Math.max(0, (b.visitedRoutes[route.idx] || 0) - (halfFactor < 1 && b.route === route ? 1 : 0)), noveltyNode = b.visited.includes(way.to) ? 0 : 0.45, curiosityScore = t.curiosidad * (1 / (1 + seenRoute) * 1.15 + noveltyNode), peerCount = (peers.byWay.get(way.idx) || 0) * 0.5 + (peers.byRoute.get(route.idx) || 0) + (peers.byNode.get(way.to) || 0) * 0.4, socialScore = (t.sociabilidad - 0.45) * Math.min(3, peerCount) * 0.7, sp = route.profile?.speed, moodScore = (t.animo - 0.5) * (sp === "rapida" ? 0.65 : sp === "lenta" ? -0.4 : 0.35), geneScore = g.ways[way.idx] * 0.45 + g.routes[route.idx] * 0.45 + (nextDest ? g.prefs[nextDest.idx] * 0.45 : 0), noise = (ruido ? this.rng() : 0.5) * (0.16 + t.curiosidad * 0.28), total = circuitP + destE + destP + survival + riskScore + curiosityScore + socialScore + moodScore + geneScore + noise, razon = "explorar circuito";
+    let g = b.genome, t = g.traits, obs = route.segments.slice(1, -1), len = route.length * halfFactor, eta = this.etaRuta(b, route, halfFactor), costE = eta * DRAIN_E + len * TRAVEL_E_LEN * way.theme.ecost, circuitP = eta * way.theme.pps * PPS_K / 10, remE = b.e - costE, hunger = clamp3((55 - b.e) / 55, 0, 1), needP = clamp3((65 - b.p) / 65, 0, 1), destE = nextDest ? nextDest.de * (0.35 + hunger * 1.6) * (0.4 + t.apetito) / 22 : 0, destP = nextDest ? nextDest.dp * (0.45 + needP * 1.3) / 22 : 0, survival = remE < 8 ? -4.5 : remE < 18 ? -1.5 : 0, riskLevel = (way.theme.risk + (route.profile?.thrill ?? 0.5)) * 0.5, riskScore = (t.valentia - 0.45) * riskLevel * 1.8 - (b.p < 28 ? riskLevel * 0.8 : 0), seenRoute = Math.max(0, (b.visitedRoutes[route.idx] || 0) - (halfFactor < 1 && b.route === route ? 1 : 0)), noveltyNode = b.visited.includes(way.to) ? 0 : 0.45, curiosityScore = t.curiosidad * (1 / (1 + seenRoute) * 1.15 + noveltyNode), peerCount = (peers.byWay.get(way.idx) || 0) * 0.5 + (peers.byRoute.get(route.idx) || 0) + (peers.byNode.get(way.to) || 0) * 0.4, socialScore = (t.sociabilidad - 0.45) * Math.min(3, peerCount) * 0.7, sp = route.profile?.speed, moodScore = (t.animo - 0.5) * (sp === "rapida" ? 0.65 : sp === "lenta" ? -0.4 : 0.35), geneScore = g.ways[way.idx] * 0.45 + g.routes[route.idx] * 0.45 + (nextDest ? g.prefs[nextDest.idx] * 0.45 : 0), noise = (ruido ? this.rng() : 0.5) * (0.16 + t.curiosidad * 0.28), total = circuitP + destE + destP + survival + riskScore + curiosityScore + socialScore + moodScore + geneScore + noise, razon = "explorar circuito";
     return destE >= 0.75 && hunger > 0.35 ? razon = "busco energ\xEDa" : curiosityScore >= 0.7 && seenRoute === 0 ? razon = "ruta inexplorada" : socialScore >= 0.4 ? razon = "seguir al grupo" : socialScore <= -0.35 && peerCount === 0 ? razon = "evitar multitudes" : riskScore >= 0.45 ? razon = "busco adrenalina" : riskLevel < 0.42 && t.valentia < 0.45 ? razon = "camino seguro" : destP >= 0.55 ? razon = "quiero puntos" : sp === "rapida" && (razon = "me apetece velocidad"), { total, razon };
   }
   // Caminos que salen de `node` ordenados de más a menos probable para `b` (misma utilidad que goWay con el ruido en
@@ -15668,7 +15675,7 @@ var Sim = class {
           u.total > bs && (bs = u.total, best = { way, route, nextDest, razon: u.razon });
         }
     }
-    b.way = best.way, b.plannedRoute = best.route, b.nextDest = best.nextDest, b.rutaFija = ruta, b.carrilFijo = d.carril ?? null, d.carril != null && usado.push("carril"), b.viajeDecidido = usado.length > 0, b.ctrl && (b.dec = {});
+    b.way = best.way, b.plannedRoute = best.route, b.nextDest = best.nextDest, b.rutaFija = ruta, b.carrilFijo = d.carril ?? null, d.carril != null && usado.push("carril"), b.viajeDecidido = usado.length > 0, b.ctrl && (b.dec = b.ritmo == null ? {} : { ritmo: b.ritmo });
     let destNode = this.world.nodes[best.way.to];
     b.plan = {
       destino: `${destNode.name} \xB7 ${best.nextDest.name}`,
@@ -15680,13 +15687,29 @@ var Sim = class {
   }
   // ───────────── circuito: rodar por los tubos ─────────────
   eta(b, way) {
-    return way.length / (this.cruise(b) * TUBE_SPEED_K + 8 * TRACK_K);
+    let route = b.plannedRoute || way.routes?.[0];
+    return route ? this.etaRuta(b, route) : way.length / (V_MIN + (V_MAX - V_MIN) * this.autoRitmo(b, null));
+  }
+  velocidadObjetivo(b, seg) {
+    return esVacio(seg) ? V_MAX * V_VACIO_K : V_MIN + (V_MAX - V_MIN) * (b.ctrl && b.ritmo != null ? b.ritmo : this.autoRitmo(b, seg));
+  }
+  etaRuta(b, route, fraction = 1) {
+    let segmentos = route.segments, distancia = 0, tiempo = 0;
+    for (let seg of segmentos) {
+      let d = laneLength(seg, 0);
+      distancia += d, tiempo += d / this.velocidadObjetivo(b, seg);
+    }
+    return route.length * fraction / Math.max(1, distancia / Math.max(1e-6, tiempo));
+  }
+  autoRitmo(b, seg) {
+    let r = 0.35 + 0.4 * b.genome.traits.velocidad;
+    return ["horquilla", "rizo", "sacacorchos", "espiral", "embudo"].includes(seg?.kind) ? r *= 0.65 : seg?.kind === "recta" && (r = Math.min(1, r + 0.18)), clamp3(r, 0, 1);
   }
   enterSeg(b, seg) {
     let prev = b.phase === "travel" ? b.seg : null;
     prev ? segmentTangent(prev, 1, tmp2).angleTo(segmentTangent(seg, 0, tmp22)) > 0.35 && b.rail > 0.3 * TRACK_K && (b.snap = Math.max(b.snap, 0.2)) : (b.phase = "travel", b.dur = b.timer = this.eta(b, b.way) / TRAVEL_SLOW, b.snap = 0.3, b.lane = 0, b.ang = laneAngle(seg, 0, 0), b.sw = null, b.off = b.rail = 0, this.resetSurface(b));
     let prevRoute = b.route;
-    prev && (b.sw || b.flight) && (b.lane = seg.lanes?.some((l) => l.id === b.lane) ? b.lane : nearestLane(seg, b.ang), b.sw = null, b.flight = null, b.vis = 1, b.rail = b.off, this.resetSurface(b)), (!prev || seg.route !== prev.route) && (b.carril = Math.floor(this.rng() * CARRILES), b.carrilFijo != null && (b.carril = b.carrilFijo)), b.seg = seg, b.segT = 0, !b.sw && !seg.lanes?.some((l) => l.id === b.lane) && (b.lane = nearestLane(seg, b.ang)), seg.route >= 0 && (b.route = b.way.routes[seg.route], b.route !== prevRoute && (b.visitedRoutes[b.route.idx] = (b.visitedRoutes[b.route.idx] || 0) + 1)), b.speed = Math.max(b.speed, seg.boost * 1.35 * MAP_SPEED_K, this.cruise(b) * TUBE_SPEED_K * (seg.speedK ?? 1)), WOW.includes(seg.kind) && this.say(b, seg.kind);
+    prev && (b.sw || b.flight) && (b.lane = seg.lanes?.some((l) => l.id === b.lane) ? b.lane : nearestLane(seg, b.ang), b.sw = null, b.flight = null, b.vis = 1, b.rail = b.off, this.resetSurface(b)), (!prev || seg.route !== prev.route) && (b.carril = Math.floor(this.rng() * CARRILES), b.carrilFijo != null && (b.carril = b.carrilFijo)), b.seg = seg, b.segT = 0, !b.sw && !seg.lanes?.some((l) => l.id === b.lane) && (b.lane = nearestLane(seg, b.ang)), seg.route >= 0 && (b.route = b.way.routes[seg.route], b.route !== prevRoute && (b.visitedRoutes[b.route.idx] = (b.visitedRoutes[b.route.idx] || 0) + 1)), prev ? esVacio(prev) || (b.speed = clamp3(b.speed, V_MIN, V_MAX)) : b.speed = V_MIN + (V_MAX - V_MIN) * (b.ctrl && b.ritmo != null ? b.ritmo : this.autoRitmo(b, seg)), WOW.includes(seg.kind) && this.say(b, seg.kind);
   }
   // En cada bifurcación (fork/cross): evalúa la utilidad del tramo restante hasta llegar al destino planeado.
   pickNext(b) {
@@ -15718,9 +15741,9 @@ var Sim = class {
     }
     b.sw || this.checkSwitches(b, s, t0, b.segT);
     let T = laneFrame(s, b.lane, b.segT, b._frame || (b._frame = {})).tangent, rs = s.air || b.sw || b.airborne ? 0 : reliefSlope(s, b.lane, b.segT);
-    b.slope = (T.y - b.wall.y * rs) / Math.hypot(1, rs), b.speed += (-GRAV2 * b.slope - FRIC * s.drag * b.speed) * dt;
-    let minV = (1 - 0.45 * clamp3(b.slope * 4, 0, 1)) * this.cruise(b) * TUBE_SPEED_K * clamp3(s.kind === "embudo" ? 0.6 : s.speedK ?? 1, 0.45, 1.8), maxV = VMAX * (s.kind === "portal" ? 1.35 : s.kind === "hielo_resbaloso" ? 1.2 : 1);
-    b.sw && !b.sw.failed && (maxV *= 1.15), b.speed = clamp3(b.speed, minV, maxV), this.laneStep(b, s, dt);
+    b.slope = (T.y - b.wall.y * rs) / Math.hypot(1, rs);
+    let vacio = esVacio(s), objetivo = this.velocidadObjetivo(b, s), acel = vacio || b._vacioAnterior ? ACEL_VACIO : ACEL_RITMO;
+    b.speed += clamp3(objetivo - b.speed, -acel * dt, acel * dt), b._vacioAnterior = vacio, this.laneStep(b, s, dt);
     let F = laneFrame(s, b.lane, b.segT, b._frame || (b._frame = {}));
     b.wall.copy(F.dir), b.roll = F.roll;
     let pos = tmp2.copy(F.pos).addScaledVector(F.side, b.lat).addScaledVector(F.up, b.hy);
@@ -15732,7 +15755,7 @@ var Sim = class {
     let f = b.flight;
     f.t = Math.min(1, f.t + dt / f.dur);
     let F = switchPath(s, f.sw, f.t, b._flightFrame || (b._flightFrame = {}));
-    b.segT = f.sw.u + (f.sw.uLand - f.sw.u) * f.t, b.airborne = !0, b.off = 0, b.wall.copy(F.up).negate(), b.roll = 0, b.vis = F.vis, this.place(b, F.pos, F.tangent, F.up, dt), !(f.t < 1) && (b.lane = f.sw.to, b.segT = f.sw.uLand, b.flight = null, b.sw = null, b.impact = 1, b.vis = 1, b.carril = Math.floor(this.rng() * CARRILES), b.carrilFijo = null, b.lastSwitch = { kind: f.sw.kind, name: f.sw.name, lane: b.seg.lanes?.find((l) => l.id === f.sw.to)?.name ?? "carril", carril: b.carril, until: this.t + 8 }, f.failed ? (b.speed *= 0.7, b.p -= 1 + f.sw.risk * 3, b.react = { mood: "asustada", until: this.t + 1.2 }, this.say(b, "falla", { m: f.sw.name })) : (b.p += f.sw.reward.p, b.e += f.sw.reward.e, b.score += Math.max(0, f.sw.reward.p)), this.resetSurface(b), b.ang = laneAngle(s, b.lane, b.segT), b.rail = b.off = s.air ? 0 : s.radius - BALL_R);
+    b.segT = f.sw.u + (f.sw.uLand - f.sw.u) * f.t, b.airborne = !0, b.off = 0, b.wall.copy(F.up).negate(), b.roll = 0, b.vis = F.vis, this.place(b, F.pos, F.tangent, F.up, dt), !(f.t < 1) && (b.lane = f.sw.to, b.segT = f.sw.uLand, b.flight = null, b.sw = null, b.impact = 1, b.vis = 1, b.carril = Math.floor(this.rng() * CARRILES), b.carrilFijo = null, b.lastSwitch = { kind: f.sw.kind, name: f.sw.name, lane: b.seg.lanes?.find((l) => l.id === f.sw.to)?.name ?? "carril", carril: b.carril, until: this.t + 8 }, f.failed ? (b.p -= 1 + f.sw.risk * 3, b.react = { mood: "asustada", until: this.t + 1.2 }, this.say(b, "falla", { m: f.sw.name })) : (b.p += f.sw.reward.p, b.e += f.sw.reward.e, b.score += Math.max(0, f.sw.reward.p)), this.resetSurface(b), b.ang = laneAngle(s, b.lane, b.segT), b.rail = b.off = s.air ? 0 : s.radius - BALL_R);
   }
   // Sigue su carril. Mantiene ang/off continuos y off <= radio útil.
   laneStep(b, s, dt) {
@@ -15772,13 +15795,13 @@ var Sim = class {
     if (b.airborne) {
       if (b.vy -= G_WALL * dt, b.hy += b.vy * dt, b.hy > ceil && (b.hy = ceil, b.vy > 0 && (b.vy *= -BOUNCE, b.impact = Math.max(b.impact, 0.3))), b.hy <= h) {
         let hit = vs - b.vy;
-        b.hy = h, b.impact = Math.max(b.impact, clamp3(hit / (6 * TRACK_K), 0, 1)), b.speed *= 1 - 0.05 * clamp3(hit / (6 * TRACK_K), 0, 1), hit > 2.5 * TRACK_K ? b.vy = vs + hit * BOUNCE : (b.airborne = !1, b.vy = vs);
+        b.hy = h, b.impact = Math.max(b.impact, clamp3(hit / (6 * TRACK_K), 0, 1)), hit > 2.5 * TRACK_K ? b.vy = vs + hit * BOUNCE : (b.airborne = !1, b.vy = vs);
       }
     } else vs - b.vy < -G_WALL * dt * 1.5 && b.speed > 3 * TRACK_K ? (b.airborne = !0, b.vy -= G_WALL * dt, b.hy = Math.max(h, b.hy + b.vy * dt)) : (b.hy = h, b.vy = vs);
     let { k, out } = segmentCurvature(s, b.segT), push = 0.5 * b.speed * b.speed * k * Math.sin(angDiff(b.ang, out)), lane = s.lanes?.find((l) => l.id === b.lane), edge = Math.max(0.05, (lane?.width ?? LANE_W) / 2 - BALL_R * 0.85);
     if (b.latV += (push - LAT_K * (b.lat - this.raceLine(b, s, push, edge)) - LAT_C * b.latV) * dt, b.lat += b.latV * dt, b.edge = 0, Math.abs(b.lat) > edge) {
       let sg = Math.sign(b.lat);
-      b.lat = sg * edge, b.edge = sg, b.latV * sg > 0 && (b.impact = Math.max(b.impact, clamp3(Math.abs(b.latV) / (8 * TRACK_K), 0, 0.6)), b.latV *= -LAT_EDGE, b.speed *= 0.995);
+      b.lat = sg * edge, b.edge = sg, b.latV * sg > 0 && (b.impact = Math.max(b.impact, clamp3(Math.abs(b.latV) / (8 * TRACK_K), 0, 0.6)), b.latV *= -LAT_EDGE);
     }
   }
   // Utilidad de usar un mecanismo (misma lógica que planUtility: riesgo, curiosidad, hambre, grupo, genes).
@@ -15804,12 +15827,12 @@ var Sim = class {
   startSwitch(b, s, sw) {
     let fail = this.rng() < sw.fail * (1.25 - b.genome.traits.valentia * 0.5);
     b.sw = { s: sw, t: 0, dur: sw.duration, style: sw.style, fail, failed: fail };
-    let roll = (sw.uLand - sw.u) * laneLength(s, sw.from) / Math.max(1, b.speed * sw.boost), dur = sw.via === "laberinto" ? clamp3(roll * 1.5, 0.6 * sw.duration, sw.duration) : clamp3(roll / 2.5, 0.35 * sw.duration, sw.duration);
-    b.flight = { sw, t: 0, dur, from: b.lane, to: sw.to, failed: fail }, b.airborne = !0, b.vy = 0, b.lat = 0, b.latV = 0, b.speed *= sw.boost, b.mechs[sw.kind] = (b.mechs[sw.kind] || 0) + 1, b.plan && (b.plan.carril = `${sw.emoji} ${sw.name}`), (!b.thought || b.thought.until < this.t) && this.say(b, "carril", { m: sw.name });
+    let roll = (sw.uLand - sw.u) * laneLength(s, sw.from) / Math.max(1, b.speed), dur = sw.via === "laberinto" ? clamp3(roll * 1.5, 0.6 * sw.duration, sw.duration) : clamp3(roll / 2.5, 0.35 * sw.duration, sw.duration);
+    b.flight = { sw, t: 0, dur, from: b.lane, to: sw.to, failed: fail }, b.airborne = !0, b.vy = 0, b.lat = 0, b.latV = 0, b.mechs[sw.kind] = (b.mechs[sw.kind] || 0) + 1, b.plan && (b.plan.carril = `${sw.emoji} ${sw.name}`), (!b.thought || b.thought.until < this.t) && this.say(b, "carril", { m: sw.name });
   }
   arrive(b) {
     let L = b.way, node = this.world.nodes[L.to];
-    b.ctrl && (b.viajeDecidido || Object.keys(b.dec).length > 0 ? b.sinDecidir = 0 : ++b.sinDecidir >= MAX_SIN_DECIDIR && this.dejar(b.id, b.ctrl, "inactivo")), b.viajeDecidido = !1, b.rutaFija = null, b.carrilFijo = null, b.node = L.to, b.vert = node.portTo[L.from].in, b.visited = [L.to, ...b.visited].slice(0, 3), b.speed = 0, b.roll = b.off = b.rail = 0, this.resetSurface(b), b.slope = 0, b.onLane = !0, b.sw = null, b.lane = 0, b.ang = 0, this.say(b, "llega", { n: node.name }), this.goDest(b), this.activas && this.quitarRuta(L, "terminada");
+    b.ctrl && (b.viajeDecidido || b.ritmoDecidido || Object.keys(b.dec).some((k) => k !== "ritmo") ? b.sinDecidir = 0 : ++b.sinDecidir >= MAX_SIN_DECIDIR && this.dejar(b.id, b.ctrl, "inactivo")), b.viajeDecidido = !1, b.ritmoDecidido = !1, b.rutaFija = null, b.carrilFijo = null, b.node = L.to, b.vert = node.portTo[L.from].in, b.visited = [L.to, ...b.visited].slice(0, 3), b.speed = 0, b.roll = b.off = b.rail = 0, this.resetSurface(b), b.slope = 0, b.onLane = !0, b.sw = null, b.lane = 0, b.ang = 0, this.say(b, "llega", { n: node.name }), this.goDest(b), this.activas && this.quitarRuta(L, "terminada");
   }
   // Para el panel: lo que más le gusta (genes más altos).
   favorites(b) {
@@ -15827,8 +15850,9 @@ var Sim = class {
   }
 };
 
-// front/src/Core/protocolo.js
-var FASES = ["born", "toDest", "at", "toPort", "travel", "dying"], CLIENTE = ["hola", "formar", "salirFila", "tomar", "dejar", "decidir", "ping"];
+// src/Core/protocolo.js
+var V = 1, HZ = 30, CADA = 3, MAX_BYTES = 512, MAX_RITMO = 5, PLAZO_HOLA = 5e3;
+var MAX_LOG = 8, FASES = ["born", "toDest", "at", "toPort", "travel", "dying"], CLIENTE = ["hola", "formar", "salirFila", "tomar", "dejar", "decidir", "ping"];
 var B_AIRBORNE = 1, B_ONLANE = 2, B_VUELO = 4, B_FALLIDO = 8, r2 = (x) => Math.round(x * 100) / 100 || 0, r3 = (x) => Math.round(x * 1e3) / 1e3 || 0, r5 = (x) => Math.round(x * 1e5) / 1e5 || 0, v2 = (v) => [r2(v.x), r2(v.y), r2(v.z)], v3 = (v) => [r3(v.x), r3(v.y), r3(v.z)];
 function rapida(b) {
   let f = b.flight;
@@ -15891,10 +15915,11 @@ function lenta(b, { cortoDe = null, auto = null } = {}) {
     visited: b.visited,
     mechs: b.mechs,
     lastSwitch: b.lastSwitch ? { ...b.lastSwitch, until: r2(b.lastSwitch.until) } : null,
-    log: b.log.slice(0, 8),
+    log: b.log.slice(0, MAX_LOG),
     ctrl: corto(cortoDe, b.ctrl),
     formadaPor: corto(cortoDe, b.formadaPor),
     dec: b.dec ?? {},
+    ritmo: b.ritmo ?? null,
     sinDecidir: b.sinDecidir ?? 0,
     auto: auto ? { way: auto.way.idx, r: auto.route.r } : null
   };
@@ -15923,7 +15948,7 @@ function acumularRutas(acc, cambio) {
 }
 var UUID = /^[0-9a-zA-Z_-]{8,64}$/, entero = (x) => Number.isInteger(x);
 function validar(texto) {
-  if (typeof texto != "string" || texto.length > 512) return { error: "tamano" };
+  if (typeof texto != "string" || texto.length > MAX_BYTES) return { error: "tamano" };
   let m;
   try {
     m = JSON.parse(texto);
@@ -15934,7 +15959,7 @@ function validar(texto) {
   let q = entero(m.q) ? m.q : void 0, mal = (error = "formato") => ({ error, q });
   switch (m.k) {
     case "hola":
-      return m.v !== 1 ? mal("version") : typeof m.id != "string" || !UUID.test(m.id) ? mal() : { m: { k: "hola", q, v: 1, id: m.id, epoca: typeof m.epoca == "string" ? m.epoca.slice(0, 40) : void 0, n: entero(m.n) ? m.n : void 0 } };
+      return m.v !== V ? mal("version") : typeof m.id != "string" || !UUID.test(m.id) ? mal() : { m: { k: "hola", q, v: V, id: m.id, epoca: typeof m.epoca == "string" ? m.epoca.slice(0, 40) : void 0, n: entero(m.n) ? m.n : void 0 } };
     case "formar":
       return typeof m.nombre != "string" || m.nombre.length > 64 ? mal("nombre") : { m: { k: "formar", q, nombre: m.nombre } };
     case "salirFila":
@@ -15953,6 +15978,10 @@ function validar(texto) {
         if (m.ruta !== null && !(m.ruta && typeof m.ruta == "object" && entero(m.ruta.way) && entero(m.ruta.r))) return mal("ruta");
         dec.ruta = m.ruta === null ? null : { way: m.ruta.way, r: m.ruta.r };
       }
+      if ("ritmo" in m) {
+        if (m.ritmo !== null && (!Number.isFinite(m.ritmo) || m.ritmo < 0 || m.ritmo > 1)) return mal("ritmo");
+        dec.ritmo = m.ritmo;
+      }
       if ("carril" in m) {
         if (m.carril !== null && !entero(m.carril)) return mal("carril");
         dec.carril = m.carril;
@@ -15965,7 +15994,7 @@ function validar(texto) {
   return mal();
 }
 
-// back/mundo/servidor.mjs
+// ../back/mundo/servidor.mjs
 var AQUI = path.dirname(fileURLToPath(import.meta.url)), ESTATICOS = /* @__PURE__ */ new Set(["name", "gen", "padres", "arch", "genome", "bornAt", "formadaPor"]), pct = (xs, q) => {
   let s = Float64Array.from(xs).sort();
   return s.length ? s[Math.min(s.length - 1, Math.floor(q * s.length))] : 0;
@@ -16006,7 +16035,7 @@ async function crearServidor(o = {}) {
     let n2 = 0;
     for (let e of espectadores.values()) e.conexiones.size && n2++;
     return n2;
-  }, n = 0, cuadro = 0, textos = /* @__PURE__ */ new Map(), autos = /* @__PURE__ */ new Map(), eventos = [], ultimo = { fila: "[]", stats: "", feed: "", espectadores: -1 }, reglas = { maxSinDecidir: MAX_SIN_DECIDIR, maxFila: MAX_FILA, maxNombre: MAX_NOMBRE }, lentaDe = (b) => lenta(b, { cortoDe, auto: autos.get(b.id) ?? null }), refrescarAuto = (b) => {
+  }, n = 0, cuadro = 0, textos = /* @__PURE__ */ new Map(), autos = /* @__PURE__ */ new Map(), eventos = [], ultimo = { fila: "[]", stats: "", feed: "", espectadores: -1 }, reglas = { maxSinDecidir: MAX_SIN_DECIDIR, maxFila: MAX_FILA, maxNombre: MAX_NOMBRE, vel: { min: V_MIN, max: V_MAX, vacioK: V_VACIO_K } }, lentaDe = (b) => lenta(b, { cortoDe, auto: autos.get(b.id) ?? null }), refrescarAuto = (b) => {
     b.ctrl ? autos.set(b.id, sim.predecir(b)) : autos.delete(b.id);
   }, feedPublico = () => sim.feed.map((f) => ({ t: Math.round(f.t * 100) / 100, text: f.text }));
   sim.hooks.entra = (b, esp) => {
@@ -16088,13 +16117,13 @@ async function crearServidor(o = {}) {
     return {
       k: "hola",
       q,
-      v: 1,
+      v: V,
       epoca,
       semilla: cfg.semilla,
       worldGen: WORLD_GEN,
       picks: sim.world.picks,
-      hz: 30,
-      cada: 3,
+      hz: HZ,
+      cada: CADA,
       n,
       t: Math.round(sim.t * 1e3) / 1e3,
       yo: { corto: c.corto },
@@ -16115,8 +16144,8 @@ async function crearServidor(o = {}) {
   }
   function alMensaje(ws, c, datos, binario) {
     let ahora = performance2.now();
-    if (c.fichas = Math.min(5, c.fichas + (ahora - c.visto) / 1e3 * 5), c.visto = ahora, c.fichas < 1)
-      return ahora - c.ultimoExceso > 1e4 && (c.excesos = 0), c.ultimoExceso = ahora, ++c.excesos > 10 ? ws.close(1008, "ritmo") : enviar(ws, { k: "error", error: "ritmo" });
+    if (c.fichas = Math.min(MAX_RITMO, c.fichas + (ahora - c.visto) / 1e3 * MAX_RITMO), c.visto = ahora, c.fichas < 1)
+      return ahora - c.ultimoExceso > 1e4 && (c.excesos = 0), c.ultimoExceso = ahora, ++c.excesos > MAX_RITMO * 2 ? ws.close(1008, "ritmo") : enviar(ws, { k: "error", error: "ritmo" });
     if (c.fichas -= 1, binario) return enviar(ws, { k: "error", error: "formato" });
     let v = validar(datos.toString("utf8"));
     if (v.error) return enviar(ws, { k: "error", q: v.q, error: v.error });
@@ -16170,8 +16199,8 @@ async function crearServidor(o = {}) {
   }
   wss.on("connection", (ws) => {
     if (wss.clients.size > cfg.maxConexiones) return ws.close(1013, "lleno");
-    let c = { id: null, corto: null, fichas: 5, visto: performance2.now(), excesos: 0, ultimoExceso: 0, plazo: null };
-    c.plazo = setTimeout(() => ws.close(1008, "hola"), 5e3), ws.on("message", (d, bin) => {
+    let c = { id: null, corto: null, fichas: MAX_RITMO, visto: performance2.now(), excesos: 0, ultimoExceso: 0, plazo: null };
+    c.plazo = setTimeout(() => ws.close(1008, "hola"), PLAZO_HOLA), ws.on("message", (d, bin) => {
       try {
         alMensaje(ws, c, d, bin);
       } catch (e) {
@@ -16182,7 +16211,7 @@ async function crearServidor(o = {}) {
   let msTick = new Float32Array(18e3), iTick = 0, nTick = 0, maxTick = 0, msDif = new Float32Array(6e3), iDif = 0, nDif = 0;
   function cambiosLentos() {
     let d = { k: "d", n }, hay = !1;
-    if (cuadro % 30 === 0) for (let b of sim.ballitas) refrescarAuto(b);
+    if (cuadro % HZ === 0) for (let b of sim.ballitas) refrescarAuto(b);
     let vivos = /* @__PURE__ */ new Set();
     for (let b of sim.ballitas) {
       vivos.add(b.id);
@@ -16216,16 +16245,16 @@ async function crearServidor(o = {}) {
   function tickReal() {
     for (let k = 0; k < cfg.velocidad; k++) {
       let a2 = performance2.now();
-      sim.tick(1 / 30);
+      sim.tick(1 / HZ);
       let ms = performance2.now() - a2;
       msTick[iTick] = ms, iTick = (iTick + 1) % msTick.length, nTick++, ms > maxTick && (maxTick = ms), n++;
     }
-    if (cuadro++, cuadro % 3) return;
+    if (cuadro++, cuadro % CADA) return;
     let a = performance2.now(), d = cambiosLentos();
     conexiones.size && (d && difundir(JSON.stringify(d)), difundir(JSON.stringify(instantanea(n, sim.t, sim.ballitas)))), msDif[iDif] = performance2.now() - a, iDif = (iDif + 1) % msDif.length, nDif++;
   }
   let inicio = performance2.now(), hechos = 0, reloj = setInterval(() => {
-    let debidos = Math.floor((performance2.now() - inicio) * 30 / 1e3) - hechos;
+    let debidos = Math.floor((performance2.now() - inicio) * HZ / 1e3) - hechos;
     for (debidos > 5 && (hechos += debidos - 5, debidos = 5); debidos > 0; debidos--) {
       hechos++;
       try {
@@ -16234,7 +16263,7 @@ async function crearServidor(o = {}) {
         cfg.log("error en tick:", e.stack || e);
       }
     }
-  }, 1e3 / 30 / 2), cpu0 = process.cpuUsage(), reloj0 = performance2.now();
+  }, 1e3 / HZ / 2), cpu0 = process.cpuUsage(), reloj0 = performance2.now();
   function salud() {
     let cpu = process.cpuUsage(cpu0), m = process.memoryUsage(), ts = msTick.subarray(0, Math.min(nTick, msTick.length)), ds = msDif.subarray(0, Math.min(nDif, msDif.length));
     return {

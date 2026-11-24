@@ -821,16 +821,16 @@ test('rutas dinámicas: solo se deciden rutas activas y una decisión que queda 
 test('ritmo controlado: m?nimos/m?ximos acotados, auto y aceleraci?n suave', () => {
   assert.ok(V_MIN > 0 && Math.abs(V_MIN / V_MAX - 0.4) < 1e-9 && V_VACIO_K > 1)
   assert.equal(esVacio({ air: true }), true); assert.equal(esVacio({ air: false }), false)
-  const s = new Sim({ seed: 369, rng: mulberry32(369), rutas: false }); const b = s.ballitas[0]
-  assert.equal(s.tomar(b.id, 'ritmo').ok, true)
-  for (let i = 0; i < 30000 && (b.phase !== 'travel' || esVacio(b.seg)); i++) s.tick(0.01)
-  assert.equal(b.phase, 'travel'); assert.equal(esVacio(b.seg), false)
   for (const [r, v] of [[0, V_MIN], [1, V_MAX]]) {
+    const s = new Sim({ seed: 369, rng: mulberry32(369), rutas: false }); const b = s.ballitas[0]
+    assert.equal(s.tomar(b.id, 'ritmo').ok, true)
+    for (let i = 0; i < 30000 && (b.phase !== 'travel' || esVacio(b.seg)); i++) s.tick(0.01)
+    assert.equal(b.phase, 'travel'); assert.equal(esVacio(b.seg), false)
     const antes = b.speed; assert.equal(s.decidir(b.id, 'ritmo', { ritmo: r }).ok, true)
     for (let i = 0; i < 300; i++) s.tick(0.01)
     assert.ok(Math.abs(b.speed - v) <= v * 0.03, `consigna ${r}: ${b.speed} frente a ${v}`)
-    assert.ok(Math.abs(b.speed - antes) <= V_MAX * 0.15 * 3.1, 'rampa ?15 % de V_MAX/s')
+    assert.ok(Math.abs(b.speed - antes) <= V_MAX * 0.15 * 3.1, 'rampa <=15 % de V_MAX/s')
+    assert.equal(s.decidir(b.id, 'ritmo', { ritmo: null }).ok, true); assert.equal(b.ritmo, null)
+    assert.equal(s.decidir(b.id, 'ritmo', { ritmo: 1.1 }).error, 'ritmo')
   }
-  assert.equal(s.decidir(b.id, 'ritmo', { ritmo: null }).ok, true); assert.equal(b.ritmo, null)
-  assert.equal(s.decidir(b.id, 'ritmo', { ritmo: 1.1 }).error, 'ritmo')
 })
