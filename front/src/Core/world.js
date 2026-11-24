@@ -1089,7 +1089,7 @@ const SIN_BLEND = 210 // (u) semilargo de la rampa con que se reduce el desvío 
 const SIN_MIN = 260 // (u) tramo abierto mínimo para desviar
 const SIN_ROLL = 0.035 // (rad/u) ritmo máximo del giro de la normal (9.4° por muestra de 4.7 u)
 const SIN_FLY = 120 // (u/s) velocidad de vuelo de un evento entre caminos lejanos
-function sinuarCaminos(world) {
+function* sinuarCaminosGen(world) {
   if (SINUOSO.off) return
   const tt = performance.now(); const TT = world.sinuosoT = { rejilla: 0, marco: 0, intenta: 0, giro: 0, eventos: 0 }; let tq = tt; const lap = (k) => { const n = performance.now(); TT[k] += n - tq; tq = n }
   const st = world.sinuoso = { caminos: 0, completos: 0, reducidos: 0, nulos: 0, reintentos: 0, revertidos: 0 }
@@ -1141,7 +1141,7 @@ function sinuarCaminos(world) {
     return false
   }
   const WF = {}; const T = new THREE.Vector3(); const s0 = new THREE.Vector3(); const v1 = new THREE.Vector3(); const v2 = new THREE.Vector3()
-  segs.forEach((s, sg) => {
+  const paso = (s, sg) => {
     const br = s._braid; if (!br.row) return
     const N = br.N; const L = s.length; const step = L / N; const nl = s.lanes.length; tq = performance.now()
     const [da, db] = braidDelay(s); const [qa, qb] = braidRamps(s); const a0 = da + qa; const b0 = L - db - qb; const Lu = b0 - a0
@@ -1287,7 +1287,9 @@ function sinuarCaminos(world) {
     })
     lap('giro'); const hecho = true
     if (hecho) { br.len = []; br.curves = []; br.sin = true }
-  })
+  }
+  // un tramo por paso: la versión asíncrona cede el hilo entre tramos (mismo orden, mismo resultado)
+  for (let sg = 0; sg < segs.length; sg++) { paso(segs[sg], sg); yield 'sinuoso' }
   tq = performance.now(); ajustarEventos(world, segs, wayOf, cerca); lap('eventos'); TT.total = performance.now() - tt; for (const k in TT) TT[k] = Math.round(TT[k])
 }
 // Eventos de cambio de camino entre caminos lejanos: vía según distancia y desnivel, apex y duración proporcionales a
@@ -1343,22 +1345,52 @@ const TERM_MIN_ANG = 0.58 // fallback de separación angular entre terminales si
 const PICKS = new Map()
 // shortcut: la caché de elecciones se invalida a mano; sube WORLD_GEN al cambiar cualquier cosa de la generación
 export const WORLD_GEN = 10
-export const setWorldPicks = (seed, picks) => PICKS.set(seed, picks)
+// Si llegan elecciones distintas de las que usó un mundo ya preparado (p. ej. las del servidor en `hola`), ese
+// preparado no vale: se descarta y buildWorld lo rehace con las nuevas.
+export const setWorldPicks = (seed, picks) => {
+  const antes = PICKS.get(seed)
+  if (antes && antes !== picks && LISTOS.has(seed) && JSON.stringify(antes) !== JSON.stringify(picks)) LISTOS.delete(seed)
+  PICKS.set(seed, picks)
+}
 // Si algún camino no encuentra hueco, se rehace el mundo con otra semilla de reparto (determinista).
 const MAX_ATTEMPTS = 6
-export function buildWorld(seed = 369, onProgress = null) {
+// Mundos ya construidos por buildWorldAsync (navegador): buildWorld(seed) entrega el preparado una sola vez, así la
+// sim/remoto no lo rehacen en el hilo principal. Una segunda llamada construye uno nuevo como siempre.
+const LISTOS = new Map()
+// soloPicks: el worker solo necesita las elecciones; se salta el ajuste final (sinuoso y colisiones), que no las cambia.
+export function buildWorld(seed = 369, onProgress = null, { soloPicks = false } = {}) {
+  const listo = !onProgress && !soloPicks && LISTOS.get(seed)
+  if (listo) { LISTOS.delete(seed); return listo }
+  const g = buildWorldGen(seed, onProgress, soloPicks)
+  let r = g.next(); while (!r.done) r = g.next()
+  return r.value
+}
+// Misma construcción que buildWorld, cediendo el hilo cuando la porción supera `presupuesto` ms; `onEtapa(nombre)`
+// informa del avance real. Deja el resultado preparado para el siguiente buildWorld(seed).
+const cederHilo = () => (globalThis.scheduler?.yield ? globalThis.scheduler.yield() : new Promise((ok) => setTimeout(ok, 0)))
+export async function buildWorldAsync(seed = 369, { presupuesto = 12, ceder = cederHilo, onEtapa } = {}) {
+  const g = buildWorldGen(seed, null, false)
+  let t0 = performance.now(); let r = g.next()
+  while (!r.done) {
+    if (performance.now() - t0 > presupuesto) { onEtapa?.(r.value); await ceder(); t0 = performance.now() }
+    r = g.next()
+  }
+  LISTOS.set(seed, r.value)
+  return r.value
+}
+function* buildWorldGen(seed, onProgress, soloPicks) {
   const known = PICKS.get(seed)
-  if (known) return buildWorldAttempt(seed, onProgress, known[0]?.attempt ?? 0) // las elecciones guardan el intento con que se calcularon
+  if (known) return yield* buildWorldAttempt(seed, onProgress, known[0]?.attempt ?? 0, soloPicks) // las elecciones guardan el intento con que se calcularon
   let world; const failLog = []
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-    world = buildWorldAttempt(seed, onProgress, attempt)
+    world = yield* buildWorldAttempt(seed, onProgress, attempt, soloPicks)
     if (world.failLog) failLog.push(...world.failLog.map((f) => ({ attempt, ...f })))
     if (!world.failed) break
   }
   world.failLog = failLog
   return world
 }
-function buildWorldAttempt(seed, onProgress, attempt) {
+function* buildWorldAttempt(seed, onProgress, attempt, soloPicks = false) {
   const rng = mulberry32(seed + attempt * 7919)
   const world = { attempt, failed: false,  nodes: [], destinos: [], circuits: [], ways: [], waysFrom: [], routes: [], segments: [], picks: [] }
   const known = PICKS.get(seed)
@@ -1370,21 +1402,24 @@ function buildWorldAttempt(seed, onProgress, attempt) {
   }
   const dirs = sphereDirs(NODE_DEFS.length)
   NODE_DEFS.forEach((d, idx) => world.nodes.push({ idx, name: d.name, color: d.color, pos: dirs[idx].clone().multiplyScalar(SPHERE_R), radius: NODE_R }))
-  world.nodes.forEach((node) => buildCity(world, node, NODE_DEFS[node.idx], rng))
+  for (const node of world.nodes) { buildCity(world, node, NODE_DEFS[node.idx], rng); yield 'planetas' }
   world.waysFrom = world.nodes.map(() => [])
   const placed = []
   for (let a = 0; a < world.nodes.length; a++) {
     for (let b = a + 1; b < world.nodes.length; b++) {
       const c = { idx: world.circuits.length, a, b, theme: THEMES[world.circuits.length % THEMES.length], ways: [] }
       world.circuits.push(c)
-      c.ways.push(placeWay(world, c, a, b, placed), placeWay(world, c, b, a, placed))
+      const w0 = placeWay(world, c, a, b, placed); yield 'caminos'
+      c.ways.push(w0, placeWay(world, c, b, a, placed)); yield 'caminos'
       c.mid = c.ways[0].junctions[1].pos.clone().lerp(c.ways[1].junctions[1].pos, 0.5)
       if (world.failed && !known && attempt < MAX_ATTEMPTS - 1) return world // se rehará con otro reparto: no gastar en el resto
     }
   }
+  if (soloPicks) return world
   // carriles: repulsión de cintas visibles y luego el índice de colisión (world.colision)
-  sinuarCaminos(world)
-  indexarColisiones(world, relaxRibbons(world))
+  yield* sinuarCaminosGen(world)
+  const cintas = relaxRibbons(world); yield 'colisiones'
+  indexarColisiones(world, cintas)
   return world
 }
 

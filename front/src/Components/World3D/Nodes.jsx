@@ -22,6 +22,7 @@ import {
 import { registerWorldForVistas, focusWorldNode, escalaMapa } from './Vistas.jsx'
 import { FOCO, conFoco, nodoEnFoco } from './mundos/foco.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { useEscalonado } from './arranque.js'
 
 // ── Fusión lejana (vista general) ──
 // De lejos cada planeta pagaba ~45 draw calls (casco y portal de cada terminal, icono y halo de cada destino), y la
@@ -1797,15 +1798,16 @@ function DestinoFoco({ world }) {
   )
 }
 
-export default function Nodes({ world }) {
+export default function Nodes({ world, onListo }) {
   const tex = useMemo(getTextures, [])
   useEffect(() => {
     registerWorldForVistas(world)
   }, [world])
+  const k = useEscalonado(world.nodes.length, onListo) // arranque: un planeta más por cuadro
   return (
     <>
       <FocoUpdater world={world} />
-      {world.nodes.map((n) => (
+      {world.nodes.map((n, i) => i < k && (
         <Planet key={n.idx} node={n} world={world} tex={tex} />
       ))}
       <DestinoFoco world={world} />

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { cargarMundo } from '../../Core/cargarMundo.js'
 import { crearMundo } from '../../Core/mundo/index.js'
+import { buildWorldAsync } from '../../Core/world.js'
+import { avanceCarga } from '../../Components/Panels/Carga.jsx'
 import Scene from '../../Components/World3D/Scene.jsx'
 import Hud from '../../Components/Panels/Hud.jsx'
 import Detail from '../../Components/Panels/Detail.jsx'
@@ -16,30 +18,32 @@ function initialStatsOn() {
   return new URLSearchParams(window.location.search).get('stats') === '1'
 }
 
-// El mundo se prepara en un worker (o caché) antes de montar la escena: la UI no se congela mientras tanto.
+// Arranque por etapas con avance continuo (#carga de index.html, Panels/Carga.jsx): elecciones del mundo (caché o
+// worker) → construcción del mundo a trozos sin congelar el hilo (buildWorldAsync; la sim/remoto recogen el
+// preparado) → conexión → la escena se monta por partes y avisa de sus etapas.
+const TXT_MUNDO = { planetas: ['Formando los planetas…', 0.3, 0.38], caminos: ['Tendiendo los caminos…', 0.38, 0.5], sinuoso: ['Curvando los caminos…', 0.5, 0.58], colisiones: ['Ajustando los carriles…', 0.58, 0.6] }
 export default function Main() {
-  const [listo, setListo] = useState(false)
-  const [avance, setAvance] = useState(0)
-  useEffect(() => { let vivo = true; cargarMundo(369, setAvance).then(() => { if (vivo) setListo(true) }); return () => { vivo = false } }, [])
-  if (listo) return <MainScene />
-  return (
-    <div role="status" aria-live="polite" style={{ position: 'fixed', inset: 0, display: 'grid', placeItems: 'center', background: '#0b1020', color: '#cfe3ff', font: '600 18px system-ui' }}>
-      <div style={{ width: 260, textAlign: 'center' }}>
-        Tejiendo los caminos… {Math.round(avance * 100)}%
-        <div style={{ marginTop: 12, height: 6, borderRadius: 3, background: '#1e2a4a' }}>
-          <div style={{ width: `${avance * 100}%`, height: '100%', borderRadius: 3, background: '#6cf', transition: 'width .2s' }} />
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// `vista` ('mapa' | 'camino' | 'ballita') es la fuente de verdad; follow/pov se derivan de ella y de `punto`.
-function MainScene() {
   const [sim, setSim] = useState(null)
-  useEffect(() => { let vivo=true; crearMundo({semilla:369}).then(m=>{if(vivo){setSim(m); window.__mundo=m}else m.cerrar?.()}); return ()=>{vivo=false} }, [])
+  useEffect(() => {
+    let vivo = true
+    ;(async () => {
+      avanceCarga('Trazando el mapa…', 0.06)
+      await cargarMundo(369, (p) => avanceCarga('Trazando el mapa…', 0.06 + 0.22 * p))
+      let n = 0; let prev = ''
+      await buildWorldAsync(369, { onEtapa: (e) => {
+        const [txt, a, b] = TXT_MUNDO[e] ?? TXT_MUNDO.caminos
+        n = e === prev ? n + 1 : 0; prev = e
+        avanceCarga(txt, a + (b - a) * (1 - 1 / (1 + n / 6)))
+      } })
+      if (!vivo) return
+      avanceCarga('Conectando con el mundo…', 0.62)
+      const m = await crearMundo({ semilla: 369 })
+      if (vivo) { setSim(m); window.__mundo = m } else m.cerrar?.()
+    })()
+    return () => { vivo = false }
+  }, [])
   useEffect(() => () => sim?.cerrar?.(), [sim])
-  if (!sim) return <div role="status" style={{position:'fixed',inset:0,display:'grid',placeItems:'center',background:'#0b1020',color:'#cfe3ff',font:'600 18px system-ui'}}>Conectando con el mundo…</div>
+  if (!sim) return null
   return <LoadedScene sim={sim} />
 }
 
