@@ -854,3 +854,17 @@ test('ritmo automático: usa tipos reales de KINDS (rápido en rampa, lento en h
   assert.ok(r('turbina') > r('recto_inexistente'), 'rápido > neutro')
   assert.ok(r('embudo') < r('recto_inexistente'), 'lento < neutro')
 })
+
+test('velocidad real: todas las muestras en detalle dentro de [V_MIN, V_MAX] y en vacío <= V_MAX·V_VACIO_K', () => {
+  const s = new Sim({ seed: 369, rng: mulberry32(369), rutas: false })
+  let detalle = 0; let vacio = 0
+  for (let i = 0; i < 3000; i++) {
+    s.tick(0.1)
+    for (const b of s.ballitas) {
+      if (b.phase !== 'travel' || !b.seg) continue
+      const v = b.speed * TRAVEL_SLOW
+      if (esVacio(b.seg)) { vacio++; assert.ok(v <= V_MAX * V_VACIO_K * 1.001, `vacío ${v}`) } else { detalle++; assert.ok(v >= V_MIN * 0.99 && v <= V_MAX * 1.01, `detalle ${v}`) }
+    }
+  }
+  assert.ok(detalle > 1000 && vacio > 20, `muestras ${detalle}/${vacio}`)
+})

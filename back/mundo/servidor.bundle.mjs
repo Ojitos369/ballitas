@@ -15237,7 +15237,8 @@ function moodOf(b) {
 }
 
 // src/Core/sim.js
-var POP = 10, TIME_SCALE = 4.5, TRAVEL_SLOW = 2.5 / TIME_SCALE, TRAITS = ["valentia", "curiosidad", "apetito", "sociabilidad", "animo", "velocidad"], GENES = ["prefs", "ways", "routes", "kinds"], DRAIN_E = 0.22, DRAIN_P = 0.25, MAX_SIN_DECIDIR = 3, MAX_FILA = 30, MAX_NOMBRE = 16, GRACIA_DESCONEXION = 60, MAX_CONTROL_POR_ESPECTADOR = 1, MAX_FILA_POR_ESPECTADOR = 1, RUTAS_DINAMICAS = !0, MIN_SALIDAS = 2, RUTAS_FRAC_MIN = 0.4, RUTAS_FRAC_MAX = 0.6, T_SIN_USO = 90, T_APARECE = 30, limpiarNombre = (nombre) => String(nombre ?? "").replace(/[^\p{L}\p{N} _-]/gu, "").replace(/\s+/g, " ").trim().slice(0, MAX_NOMBRE).trim(), TRAVEL_E_LEN = 55e-4 / TRACK_K, PPS_K = 0.35 / 2.5, MAP_SPEED_K = SIZE_K / 2.5 * 1.42 * 1.14, TUBE_SPEED_K = 2.4, GRAV2 = 24 * TRACK_K, FRIC = 0.14, VMAX = 48 * TRACK_K * MAP_SPEED_K, LANE_EASE = 3.5, RAIL_EASE = 6, G_WALL = 24 * TRACK_K, BOUNCE = 0.35, LAT_K = 30, LAT_C = 7, LAT_EDGE = 0.4, RACE_GAP = 2.5, WOW = ["canon", "trampolin", "rizo", "caida", "embudo", "geiser", "erupcion", "turbina", "hielo_resbaloso", "pantano", "portal", "cascada"], FALLBACK_VOICES = {
+var POP = 10, TIME_SCALE = 4.5, TRAVEL_SLOW = 2.5 / TIME_SCALE, TRAITS = ["valentia", "curiosidad", "apetito", "sociabilidad", "animo", "velocidad"], GENES = ["prefs", "ways", "routes", "kinds"], DRAIN_E = 0.22, DRAIN_P = 0.25, MAX_SIN_DECIDIR = 3, MAX_FILA = 30, MAX_NOMBRE = 16, GRACIA_DESCONEXION = 60, MAX_CONTROL_POR_ESPECTADOR = 1, MAX_FILA_POR_ESPECTADOR = 1, RUTAS_DINAMICAS = !0, MIN_SALIDAS = 2, RUTAS_FRAC_MIN = 0.4, RUTAS_FRAC_MAX = 0.6, T_SIN_USO = 90, T_APARECE = 30, limpiarNombre = (nombre) => String(nombre ?? "").replace(/[^\p{L}\p{N} _-]/gu, "").replace(/\s+/g, " ").trim().slice(0, MAX_NOMBRE).trim(), TRAVEL_E_LEN = 55e-4 / TRACK_K, PPS_K = 0.35 / 2.5, MAP_SPEED_K = SIZE_K / 2.5 * 1.42 * 1.14;
+var V_MAX_REAL = 77.7, V_MIN_REAL = V_MAX_REAL * 0.4, V_MAX = V_MAX_REAL, V_MIN = V_MIN_REAL, FV_MAX = V_MAX_REAL / TRAVEL_SLOW, FV_MIN = V_MIN_REAL / TRAVEL_SLOW, V_VACIO_K = 7, RITMO_AUTO_MIN = 0.35, RITMO_AUTO_MAX = 0.75, T_RAMPA = 2, T_RAMPA_VACIO = 1, ACEL_RITMO = (FV_MAX - FV_MIN) / (T_RAMPA * TRAVEL_SLOW), ACEL_VACIO = FV_MAX * V_VACIO_K / (T_RAMPA_VACIO * TRAVEL_SLOW), KIND_RAPIDO = ["rampa", "turbina", "hielo_resbaloso", "cascada"], KIND_LENTO = ["horquilla", "rizo", "sacacorchos", "espiral", "embudo", "pantano"], TRAVEL_DRAIN_K = 0.9, esVacio = (seg) => !!seg?.air, LANE_EASE = 3.5, RAIL_EASE = 6, G_WALL = 24 * TRACK_K, BOUNCE = 0.35, LAT_K = 30, LAT_C = 7, LAT_EDGE = 0.4, RACE_GAP = 2.5, WOW = ["canon", "trampolin", "rizo", "caida", "embudo", "geiser", "erupcion", "turbina", "hielo_resbaloso", "pantano", "portal", "cascada"], FALLBACK_VOICES = {
   geiser: ["\xA1Al chorro del g\xE9iser!", "\xA1Arriba voy!"],
   erupcion: ["\xA1Erupci\xF3n! \xA1A volar!", "\xA1El cr\xE1ter me lanza!"],
   turbina: ["\xA1Viento de lado!", "\xA1Qu\xE9 impulso!"],
@@ -15439,6 +15440,7 @@ var Sim = class {
       react: null,
       mood: "feliz",
       speed: 0,
+      ritmo: null,
       cause: null
     };
     return b.arch = archetype(genome), this.ballitas.push(b), this.stats.nacidas++, this.stats.genMax = Math.max(this.stats.genMax, gen), this.say(b, "nace"), this.hooks.nace?.(b), f && this.hooks.entra?.(b, f.espectador), b;
@@ -15468,7 +15470,7 @@ var Sim = class {
   }
   dejar(id, espectador, motivo = "dejar") {
     let b = this.ballitas.find((o) => o.id === id);
-    return !b || !b.ctrl || b.ctrl !== espectador ? { ok: !1, error: "no_controlas" } : (b.ctrl = null, b.dec = {}, b.sinDecidir = 0, this.hooks.libre?.(b, motivo), { ok: !0 });
+    return !b || !b.ctrl || b.ctrl !== espectador ? { ok: !1, error: "no_controlas" } : (b.ctrl = null, b.dec = {}, b.ritmo = null, b.sinDecidir = 0, this.hooks.libre?.(b, motivo), { ok: !0 });
   }
   // Nodo desde el que saldrá el siguiente viaje: el actual, o el de llegada si ya va de camino.
   origenSiguiente(b) {
@@ -15491,6 +15493,10 @@ var Sim = class {
         if (!w || !Number.isInteger(dec.ruta.r) || !w.routes[dec.ruta.r]) return { ok: !1, error: "ruta" };
         n.ruta = { way: w.idx, r: dec.ruta.r }, n.destino = w.to;
       }
+    if (dec && "ritmo" in dec) {
+      if (dec.ritmo !== null && (!Number.isFinite(dec.ritmo) || dec.ritmo < 0 || dec.ritmo > 1)) return { ok: !1, error: "ritmo" };
+      b.ritmo = dec.ritmo, b.ritmoDecidido = !0;
+    }
     if (dec && "carril" in dec)
       if (dec.carril == null) delete n.carril;
       else {
@@ -15527,8 +15533,8 @@ var Sim = class {
   }
   // Previsión de un viaje (fórmulas de planUtility): duración real en s, y cambio de energía y puntos.
   prevision(b, way, route) {
-    let obs = route.segments.slice(1, -1), vel = obs.reduce((s, o) => s + (o.speedK ?? 1), 0) / Math.max(1, obs.length), eta = route.length / (this.cruise(b) * TUBE_SPEED_K * vel + 8 * TRACK_K);
-    return { seg: eta / TRAVEL_SLOW, dE: -(eta * DRAIN_E + route.length * TRAVEL_E_LEN * way.theme.ecost), dP: eta * (way.theme.pps * PPS_K - DRAIN_P) };
+    let eta = this.etaRuta(b, route);
+    return { seg: eta / TRAVEL_SLOW, dE: -(eta * DRAIN_E * TRAVEL_DRAIN_K + route.length * TRAVEL_E_LEN * way.theme.ecost), dP: eta * TRAVEL_DRAIN_K * (way.theme.pps * PPS_K - DRAIN_P) };
   }
   say(b, event, ctx = {}) {
     let v;
@@ -15560,8 +15566,8 @@ var Sim = class {
       return;
     }
     b.age += dt;
-    let sd = b.phase === "travel" ? dt * TRAVEL_SLOW : dt;
-    switch (b.e -= DRAIN_E * sd, b.p -= DRAIN_P * sd, b.timer = Math.max(0, b.timer - dt), b.react && b.react.until < this.t && (b.react = null), b.phase) {
+    let sd = b.phase === "travel" ? dt * TRAVEL_SLOW : dt, sdr = b.phase === "travel" ? sd * TRAVEL_DRAIN_K : sd;
+    switch (b.e -= DRAIN_E * sdr, b.p -= DRAIN_P * sdr, b.timer = Math.max(0, b.timer - dt), b.react && b.react.until < this.t && (b.react = null), b.phase) {
       case "born":
         b.timer <= 0 && this.goDest(b);
         break;
@@ -15582,7 +15588,7 @@ var Sim = class {
   }
   watch(b) {
     if (b.e <= 0 || b.p <= 0) {
-      b.cause = b.e <= 0 ? "energ\xEDa" : "puntos", this.say(b, "muere"), b.phase = "dying", b.timer = 1.4, b.speed = 0, b.mood = "asustada", this.pool.push({ id: b.id, genome: b.genome, gen: b.gen, fitness: b.age + b.score * 0.2 }), this.pool.sort((x, y) => y.fitness - x.fitness), this.pool.length = Math.min(this.pool.length, 24), this.stats.muertas++, b.ctrl && (b.ctrl = null, b.dec = {}, this.hooks.libre?.(b, "muerte")), this.hooks.muere?.(b), this.stats.mejorEdad = Math.max(this.stats.mejorEdad, b.age), this.feed.unshift({ t: this.t, text: `${b.name} muri\xF3 por falta de ${b.cause} (${Math.round(b.age)}s)` }), this.feed.length = Math.min(this.feed.length, 8);
+      b.cause = b.e <= 0 ? "energ\xEDa" : "puntos", this.say(b, "muere"), b.phase = "dying", b.timer = 1.4, b.speed = 0, b.mood = "asustada", this.pool.push({ id: b.id, genome: b.genome, gen: b.gen, fitness: b.age + b.score * 0.2 }), this.pool.sort((x, y) => y.fitness - x.fitness), this.pool.length = Math.min(this.pool.length, 24), this.stats.muertas++, b.ctrl && (b.ctrl = null, b.dec = {}, b.ritmo = null, this.hooks.libre?.(b, "muerte")), this.hooks.muere?.(b), this.stats.mejorEdad = Math.max(this.stats.mejorEdad, b.age), this.feed.unshift({ t: this.t, text: `${b.name} muri\xF3 por falta de ${b.cause} (${Math.round(b.age)}s)` }), this.feed.length = Math.min(this.feed.length, 8);
       return;
     }
     b.e < 25 && !b.flags.hambre && (b.flags.hambre = !0, this.say(b, "hambre")), b.e > 40 && (b.flags.hambre = !1), b.p < 25 && !b.flags.miedo && (b.flags.miedo = !0, this.say(b, "miedo")), b.p > 40 && (b.flags.miedo = !1), b.mood = b.react ? b.react.mood : moodOf(b);
@@ -15658,7 +15664,7 @@ var Sim = class {
   // Utilidad anticipada de recorrer `route` de `way` y visitar `nextDest` al llegar.
   // `ruido` false: el término aleatorio se sustituye por su media y NO consume la RNG (solo para predecir, ver probWays).
   planUtility(b, way, route, nextDest, peers, halfFactor = 1, ruido = !0) {
-    let g = b.genome, t = g.traits, obs = route.segments.slice(1, -1), avgSpeedK = obs.reduce((s, o) => s + (o.speedK ?? 1), 0) / Math.max(1, obs.length), len = route.length * halfFactor, eta = len / (this.cruise(b) * TUBE_SPEED_K * avgSpeedK + 8 * TRACK_K), costE = eta * DRAIN_E + len * TRAVEL_E_LEN * way.theme.ecost, circuitP = eta * way.theme.pps * PPS_K / 10, remE = b.e - costE, hunger = clamp3((55 - b.e) / 55, 0, 1), needP = clamp3((65 - b.p) / 65, 0, 1), destE = nextDest ? nextDest.de * (0.35 + hunger * 1.6) * (0.4 + t.apetito) / 22 : 0, destP = nextDest ? nextDest.dp * (0.45 + needP * 1.3) / 22 : 0, survival = remE < 8 ? -4.5 : remE < 18 ? -1.5 : 0, riskLevel = (way.theme.risk + (route.profile?.thrill ?? 0.5)) * 0.5, riskScore = (t.valentia - 0.45) * riskLevel * 1.8 - (b.p < 28 ? riskLevel * 0.8 : 0), seenRoute = Math.max(0, (b.visitedRoutes[route.idx] || 0) - (halfFactor < 1 && b.route === route ? 1 : 0)), noveltyNode = b.visited.includes(way.to) ? 0 : 0.45, curiosityScore = t.curiosidad * (1 / (1 + seenRoute) * 1.15 + noveltyNode), peerCount = (peers.byWay.get(way.idx) || 0) * 0.5 + (peers.byRoute.get(route.idx) || 0) + (peers.byNode.get(way.to) || 0) * 0.4, socialScore = (t.sociabilidad - 0.45) * Math.min(3, peerCount) * 0.7, sp = route.profile?.speed, moodScore = (t.animo - 0.5) * (sp === "rapida" ? 0.65 : sp === "lenta" ? -0.4 : 0.35), geneScore = g.ways[way.idx] * 0.45 + g.routes[route.idx] * 0.45 + (nextDest ? g.prefs[nextDest.idx] * 0.45 : 0), noise = (ruido ? this.rng() : 0.5) * (0.16 + t.curiosidad * 0.28), total = circuitP + destE + destP + survival + riskScore + curiosityScore + socialScore + moodScore + geneScore + noise, razon = "explorar circuito";
+    let g = b.genome, t = g.traits, obs = route.segments.slice(1, -1), len = route.length * halfFactor, eta = this.etaRuta(b, route, halfFactor), costE = eta * DRAIN_E * TRAVEL_DRAIN_K + len * TRAVEL_E_LEN * way.theme.ecost, circuitP = eta * TRAVEL_DRAIN_K * way.theme.pps * PPS_K / 10, remE = b.e - costE, hunger = clamp3((55 - b.e) / 55, 0, 1), needP = clamp3((65 - b.p) / 65, 0, 1), destE = nextDest ? nextDest.de * (0.35 + hunger * 1.6) * (0.4 + t.apetito) / 22 : 0, destP = nextDest ? nextDest.dp * (0.45 + needP * 1.3) / 22 : 0, survival = remE < 8 ? -4.5 : remE < 18 ? -1.5 : 0, riskLevel = (way.theme.risk + (route.profile?.thrill ?? 0.5)) * 0.5, riskScore = (t.valentia - 0.45) * riskLevel * 1.8 - (b.p < 28 ? riskLevel * 0.8 : 0), seenRoute = Math.max(0, (b.visitedRoutes[route.idx] || 0) - (halfFactor < 1 && b.route === route ? 1 : 0)), noveltyNode = b.visited.includes(way.to) ? 0 : 0.45, curiosityScore = t.curiosidad * (1 / (1 + seenRoute) * 1.15 + noveltyNode), peerCount = (peers.byWay.get(way.idx) || 0) * 0.5 + (peers.byRoute.get(route.idx) || 0) + (peers.byNode.get(way.to) || 0) * 0.4, socialScore = (t.sociabilidad - 0.45) * Math.min(3, peerCount) * 0.7, sp = route.profile?.speed, moodScore = (t.animo - 0.5) * (sp === "rapida" ? 0.65 : sp === "lenta" ? -0.4 : 0.35), geneScore = g.ways[way.idx] * 0.45 + g.routes[route.idx] * 0.45 + (nextDest ? g.prefs[nextDest.idx] * 0.45 : 0), noise = (ruido ? this.rng() : 0.5) * (0.16 + t.curiosidad * 0.28), total = circuitP + destE + destP + survival + riskScore + curiosityScore + socialScore + moodScore + geneScore + noise, razon = "explorar circuito";
     return destE >= 0.75 && hunger > 0.35 ? razon = "busco energ\xEDa" : curiosityScore >= 0.7 && seenRoute === 0 ? razon = "ruta inexplorada" : socialScore >= 0.4 ? razon = "seguir al grupo" : socialScore <= -0.35 && peerCount === 0 ? razon = "evitar multitudes" : riskScore >= 0.45 ? razon = "busco adrenalina" : riskLevel < 0.42 && t.valentia < 0.45 ? razon = "camino seguro" : destP >= 0.55 ? razon = "quiero puntos" : sp === "rapida" && (razon = "me apetece velocidad"), { total, razon };
   }
   // Caminos que salen de `node` ordenados de más a menos probable para `b` (misma utilidad que goWay con el ruido en
@@ -15689,7 +15695,7 @@ var Sim = class {
           u.total > bs && (bs = u.total, best = { way, route, nextDest, razon: u.razon });
         }
     }
-    b.way = best.way, b.plannedRoute = best.route, b.nextDest = best.nextDest, b.rutaFija = ruta, b.carrilFijo = d.carril ?? null, d.carril != null && usado.push("carril"), b.viajeDecidido = usado.length > 0, b.ctrl && (b.dec = {});
+    b.way = best.way, b.plannedRoute = best.route, b.nextDest = best.nextDest, b.rutaFija = ruta, b.carrilFijo = d.carril ?? null, d.carril != null && usado.push("carril"), b.viajeDecidido = usado.length > 0, b.ctrl && (b.dec = b.ritmo == null ? {} : { ritmo: b.ritmo });
     let destNode = this.world.nodes[best.way.to];
     b.plan = {
       destino: `${destNode.name} \xB7 ${best.nextDest.name}`,
@@ -15701,13 +15707,29 @@ var Sim = class {
   }
   // ───────────── circuito: rodar por los tubos ─────────────
   eta(b, way) {
-    return way.length / (this.cruise(b) * TUBE_SPEED_K + 8 * TRACK_K);
+    let route = b.plannedRoute || way.routes?.[0];
+    return route ? this.etaRuta(b, route) : way.length / (FV_MIN + (FV_MAX - FV_MIN) * this.autoRitmo(b, null));
+  }
+  velocidadObjetivo(b, seg) {
+    return esVacio(seg) ? FV_MAX * V_VACIO_K : FV_MIN + (FV_MAX - FV_MIN) * (b.ctrl && b.ritmo != null ? b.ritmo : this.autoRitmo(b, seg));
+  }
+  etaRuta(b, route, fraction = 1) {
+    let segmentos = route.segments, distancia = 0, tiempo = 0;
+    for (let seg of segmentos) {
+      let d = laneLength(seg, 0);
+      distancia += d, tiempo += d / this.velocidadObjetivo(b, seg);
+    }
+    return route.length * fraction / Math.max(1, distancia / Math.max(1e-6, tiempo));
+  }
+  autoRitmo(b, seg) {
+    let r = 0.45 + 0.2 * b.genome.traits.velocidad;
+    return KIND_LENTO.includes(seg?.kind) ? r -= 0.12 : KIND_RAPIDO.includes(seg?.kind) && (r += 0.12), clamp3(r, RITMO_AUTO_MIN, RITMO_AUTO_MAX);
   }
   enterSeg(b, seg) {
     let prev = b.phase === "travel" ? b.seg : null;
     prev ? segmentTangent(prev, 1, tmp2).angleTo(segmentTangent(seg, 0, tmp22)) > 0.35 && b.rail > 0.3 * TRACK_K && (b.snap = Math.max(b.snap, 0.2)) : (b.phase = "travel", b.dur = b.timer = this.eta(b, b.way) / TRAVEL_SLOW, b.snap = 0.3, b.lane = 0, b.ang = laneAngle(seg, 0, 0), b.sw = null, b.off = b.rail = 0, this.resetSurface(b));
     let prevRoute = b.route;
-    prev && (b.sw || b.flight) && (b.lane = seg.lanes?.some((l) => l.id === b.lane) ? b.lane : nearestLane(seg, b.ang), b.sw = null, b.flight = null, b.vis = 1, b.rail = b.off, this.resetSurface(b)), (!prev || seg.route !== prev.route) && (b.carril = Math.floor(this.rng() * CARRILES), b.carrilFijo != null && (b.carril = b.carrilFijo)), b.seg = seg, b.segT = 0, !b.sw && !seg.lanes?.some((l) => l.id === b.lane) && (b.lane = nearestLane(seg, b.ang)), seg.route >= 0 && (b.route = b.way.routes[seg.route], b.route !== prevRoute && (b.visitedRoutes[b.route.idx] = (b.visitedRoutes[b.route.idx] || 0) + 1)), b.speed = Math.max(b.speed, seg.boost * 1.35 * MAP_SPEED_K, this.cruise(b) * TUBE_SPEED_K * (seg.speedK ?? 1)), WOW.includes(seg.kind) && this.say(b, seg.kind);
+    prev && (b.sw || b.flight) && (b.lane = seg.lanes?.some((l) => l.id === b.lane) ? b.lane : nearestLane(seg, b.ang), b.sw = null, b.flight = null, b.vis = 1, b.rail = b.off, this.resetSurface(b)), (!prev || seg.route !== prev.route) && (b.carril = Math.floor(this.rng() * CARRILES), b.carrilFijo != null && (b.carril = b.carrilFijo)), b.seg = seg, b.segT = 0, !b.sw && !seg.lanes?.some((l) => l.id === b.lane) && (b.lane = nearestLane(seg, b.ang)), seg.route >= 0 && (b.route = b.way.routes[seg.route], b.route !== prevRoute && (b.visitedRoutes[b.route.idx] = (b.visitedRoutes[b.route.idx] || 0) + 1)), prev ? esVacio(seg) || (b.speed = clamp3(b.speed, FV_MIN, FV_MAX)) : b.speed = FV_MIN + (FV_MAX - FV_MIN) * (b.ctrl && b.ritmo != null ? b.ritmo : this.autoRitmo(b, seg)), WOW.includes(seg.kind) && this.say(b, seg.kind);
   }
   // En cada bifurcación (fork/cross): evalúa la utilidad del tramo restante hasta llegar al destino planeado.
   pickNext(b) {
@@ -15730,7 +15752,7 @@ var Sim = class {
   }
   travelStep(b, dt) {
     let L = b.way, s = b.seg;
-    if (b.e -= TRAVEL_E_LEN * L.theme.ecost * b.speed * dt, b.p += L.theme.pps * PPS_K * dt, b.flight) return this.flightStep(b, s, dt);
+    if (b.e -= TRAVEL_E_LEN * L.theme.ecost * b.speed * dt, b.p += L.theme.pps * PPS_K * dt * TRAVEL_DRAIN_K, b.flight) return this.flightStep(b, s, dt);
     let t0 = b.segT;
     for (b.segT += b.speed * dt / laneLength(s, b.lane); b.segT >= 1; ) {
       if (b.sw || this.checkSwitches(b, s, t0, 1), !s.next.length) return this.arrive(b);
@@ -15739,9 +15761,11 @@ var Sim = class {
     }
     b.sw || this.checkSwitches(b, s, t0, b.segT);
     let T = laneFrame(s, b.lane, b.segT, b._frame || (b._frame = {})).tangent, rs = s.air || b.sw || b.airborne ? 0 : reliefSlope(s, b.lane, b.segT);
-    b.slope = (T.y - b.wall.y * rs) / Math.hypot(1, rs), b.speed += (-GRAV2 * b.slope - FRIC * s.drag * b.speed) * dt;
-    let minV = (1 - 0.45 * clamp3(b.slope * 4, 0, 1)) * this.cruise(b) * TUBE_SPEED_K * clamp3(s.kind === "embudo" ? 0.6 : s.speedK ?? 1, 0.45, 1.8), maxV = VMAX * (s.kind === "portal" ? 1.35 : s.kind === "hielo_resbaloso" ? 1.2 : 1);
-    b.sw && !b.sw.failed && (maxV *= 1.15), b.speed = clamp3(b.speed, minV, maxV), this.laneStep(b, s, dt);
+    b.slope = (T.y - b.wall.y * rs) / Math.hypot(1, rs);
+    let vacio = esVacio(s), objetivo = this.velocidadObjetivo(b, s);
+    vacio && s.next.length && s.next.every((i) => !esVacio(b.way.segments[i])) && (objetivo = Math.min(objetivo, Math.sqrt(FV_MAX * FV_MAX + 2 * ACEL_VACIO * (1 - b.segT) * laneLength(s, b.lane))));
+    let acel = vacio ? ACEL_VACIO : ACEL_RITMO;
+    b.speed += clamp3(objetivo - b.speed, -acel * dt, acel * dt), this.laneStep(b, s, dt);
     let F = laneFrame(s, b.lane, b.segT, b._frame || (b._frame = {}));
     b.wall.copy(F.dir), b.roll = F.roll;
     let pos = tmp2.copy(F.pos).addScaledVector(F.side, b.lat).addScaledVector(F.up, b.hy);
@@ -15753,7 +15777,7 @@ var Sim = class {
     let f = b.flight;
     f.t = Math.min(1, f.t + dt / f.dur);
     let F = switchPath(s, f.sw, f.t, b._flightFrame || (b._flightFrame = {}));
-    b.segT = f.sw.u + (f.sw.uLand - f.sw.u) * f.t, b.airborne = !0, b.off = 0, b.wall.copy(F.up).negate(), b.roll = 0, b.vis = F.vis, this.place(b, F.pos, F.tangent, F.up, dt), !(f.t < 1) && (b.lane = f.sw.to, b.segT = f.sw.uLand, b.flight = null, b.sw = null, b.impact = 1, b.vis = 1, b.carril = Math.floor(this.rng() * CARRILES), b.carrilFijo = null, b.lastSwitch = { kind: f.sw.kind, name: f.sw.name, lane: b.seg.lanes?.find((l) => l.id === f.sw.to)?.name ?? "carril", carril: b.carril, until: this.t + 8 }, f.failed ? (b.speed *= 0.7, b.p -= 1 + f.sw.risk * 3, b.react = { mood: "asustada", until: this.t + 1.2 }, this.say(b, "falla", { m: f.sw.name })) : (b.p += f.sw.reward.p, b.e += f.sw.reward.e, b.score += Math.max(0, f.sw.reward.p)), this.resetSurface(b), b.ang = laneAngle(s, b.lane, b.segT), b.rail = b.off = s.air ? 0 : s.radius - BALL_R);
+    b.segT = f.sw.u + (f.sw.uLand - f.sw.u) * f.t, b.airborne = !0, b.off = 0, b.wall.copy(F.up).negate(), b.roll = 0, b.vis = F.vis, this.place(b, F.pos, F.tangent, F.up, dt), !(f.t < 1) && (b.lane = f.sw.to, b.segT = f.sw.uLand, b.flight = null, b.sw = null, b.impact = 1, b.vis = 1, b.carril = Math.floor(this.rng() * CARRILES), b.carrilFijo = null, b.lastSwitch = { kind: f.sw.kind, name: f.sw.name, lane: b.seg.lanes?.find((l) => l.id === f.sw.to)?.name ?? "carril", carril: b.carril, until: this.t + 8 }, f.failed ? (b.p -= 1 + f.sw.risk * 3, b.react = { mood: "asustada", until: this.t + 1.2 }, this.say(b, "falla", { m: f.sw.name })) : (b.p += f.sw.reward.p, b.e += f.sw.reward.e, b.score += Math.max(0, f.sw.reward.p)), this.resetSurface(b), b.ang = laneAngle(s, b.lane, b.segT), b.rail = b.off = s.air ? 0 : s.radius - BALL_R);
   }
   // Sigue su carril. Mantiene ang/off continuos y off <= radio útil.
   laneStep(b, s, dt) {
@@ -15793,13 +15817,13 @@ var Sim = class {
     if (b.airborne) {
       if (b.vy -= G_WALL * dt, b.hy += b.vy * dt, b.hy > ceil && (b.hy = ceil, b.vy > 0 && (b.vy *= -BOUNCE, b.impact = Math.max(b.impact, 0.3))), b.hy <= h) {
         let hit = vs - b.vy;
-        b.hy = h, b.impact = Math.max(b.impact, clamp3(hit / (6 * TRACK_K), 0, 1)), b.speed *= 1 - 0.05 * clamp3(hit / (6 * TRACK_K), 0, 1), hit > 2.5 * TRACK_K ? b.vy = vs + hit * BOUNCE : (b.airborne = !1, b.vy = vs);
+        b.hy = h, b.impact = Math.max(b.impact, clamp3(hit / (6 * TRACK_K), 0, 1)), hit > 2.5 * TRACK_K ? b.vy = vs + hit * BOUNCE : (b.airborne = !1, b.vy = vs);
       }
     } else vs - b.vy < -G_WALL * dt * 1.5 && b.speed > 3 * TRACK_K ? (b.airborne = !0, b.vy -= G_WALL * dt, b.hy = Math.max(h, b.hy + b.vy * dt)) : (b.hy = h, b.vy = vs);
     let { k, out } = segmentCurvature(s, b.segT), push = 0.5 * b.speed * b.speed * k * Math.sin(angDiff(b.ang, out)), lane = s.lanes?.find((l) => l.id === b.lane), edge = Math.max(0.05, (lane?.width ?? LANE_W) / 2 - BALL_R * 0.85);
     if (b.latV += (push - LAT_K * (b.lat - this.raceLine(b, s, push, edge)) - LAT_C * b.latV) * dt, b.lat += b.latV * dt, b.edge = 0, Math.abs(b.lat) > edge) {
       let sg = Math.sign(b.lat);
-      b.lat = sg * edge, b.edge = sg, b.latV * sg > 0 && (b.impact = Math.max(b.impact, clamp3(Math.abs(b.latV) / (8 * TRACK_K), 0, 0.6)), b.latV *= -LAT_EDGE, b.speed *= 0.995);
+      b.lat = sg * edge, b.edge = sg, b.latV * sg > 0 && (b.impact = Math.max(b.impact, clamp3(Math.abs(b.latV) / (8 * TRACK_K), 0, 0.6)), b.latV *= -LAT_EDGE);
     }
   }
   // Utilidad de usar un mecanismo (misma lógica que planUtility: riesgo, curiosidad, hambre, grupo, genes).
@@ -15825,12 +15849,12 @@ var Sim = class {
   startSwitch(b, s, sw) {
     let fail = this.rng() < sw.fail * (1.25 - b.genome.traits.valentia * 0.5);
     b.sw = { s: sw, t: 0, dur: sw.duration, style: sw.style, fail, failed: fail };
-    let roll = (sw.uLand - sw.u) * laneLength(s, sw.from) / Math.max(1, b.speed * sw.boost), dur = sw.via === "laberinto" ? clamp3(roll * 1.5, 0.6 * sw.duration, sw.duration) : clamp3(roll / 2.5, 0.35 * sw.duration, sw.duration);
-    b.flight = { sw, t: 0, dur, from: b.lane, to: sw.to, failed: fail }, b.airborne = !0, b.vy = 0, b.lat = 0, b.latV = 0, b.speed *= sw.boost, b.mechs[sw.kind] = (b.mechs[sw.kind] || 0) + 1, b.plan && (b.plan.carril = `${sw.emoji} ${sw.name}`), (!b.thought || b.thought.until < this.t) && this.say(b, "carril", { m: sw.name });
+    let roll = (sw.uLand - sw.u) * laneLength(s, sw.from) / Math.max(1, b.speed), dur = sw.via === "laberinto" ? clamp3(roll * 1.5, 0.6 * sw.duration, sw.duration) : clamp3(roll / 2.5, 0.35 * sw.duration, sw.duration);
+    b.flight = { sw, t: 0, dur, from: b.lane, to: sw.to, failed: fail }, b.airborne = !0, b.vy = 0, b.lat = 0, b.latV = 0, b.mechs[sw.kind] = (b.mechs[sw.kind] || 0) + 1, b.plan && (b.plan.carril = `${sw.emoji} ${sw.name}`), (!b.thought || b.thought.until < this.t) && this.say(b, "carril", { m: sw.name });
   }
   arrive(b) {
     let L = b.way, node = this.world.nodes[L.to];
-    b.ctrl && (b.viajeDecidido || Object.keys(b.dec).length > 0 ? b.sinDecidir = 0 : ++b.sinDecidir >= MAX_SIN_DECIDIR && this.dejar(b.id, b.ctrl, "inactivo")), b.viajeDecidido = !1, b.rutaFija = null, b.carrilFijo = null, b.node = L.to, b.vert = node.portTo[L.from].in, b.visited = [L.to, ...b.visited].slice(0, 3), b.speed = 0, b.roll = b.off = b.rail = 0, this.resetSurface(b), b.slope = 0, b.onLane = !0, b.sw = null, b.lane = 0, b.ang = 0, this.say(b, "llega", { n: node.name }), this.goDest(b), this.activas && this.quitarRuta(L, "terminada");
+    b.ctrl && (b.viajeDecidido || b.ritmoDecidido || Object.keys(b.dec).some((k) => k !== "ritmo") ? b.sinDecidir = 0 : ++b.sinDecidir >= MAX_SIN_DECIDIR && this.dejar(b.id, b.ctrl, "inactivo")), b.viajeDecidido = !1, b.ritmoDecidido = !1, b.rutaFija = null, b.carrilFijo = null, b.node = L.to, b.vert = node.portTo[L.from].in, b.visited = [L.to, ...b.visited].slice(0, 3), b.speed = 0, b.roll = b.off = b.rail = 0, this.resetSurface(b), b.slope = 0, b.onLane = !0, b.sw = null, b.lane = 0, b.ang = 0, this.say(b, "llega", { n: node.name }), this.goDest(b), this.activas && this.quitarRuta(L, "terminada");
   }
   // Para el panel: lo que más le gusta (genes más altos).
   favorites(b) {
@@ -15916,6 +15940,7 @@ function lenta(b, { cortoDe = null, auto = null } = {}) {
     ctrl: corto(cortoDe, b.ctrl),
     formadaPor: corto(cortoDe, b.formadaPor),
     dec: b.dec ?? {},
+    ritmo: b.ritmo ?? null,
     sinDecidir: b.sinDecidir ?? 0,
     auto: auto ? { way: auto.way.idx, r: auto.route.r } : null
   };
@@ -15974,6 +15999,10 @@ function validar(texto) {
         if (m.ruta !== null && !(m.ruta && typeof m.ruta == "object" && entero(m.ruta.way) && entero(m.ruta.r))) return mal("ruta");
         dec.ruta = m.ruta === null ? null : { way: m.ruta.way, r: m.ruta.r };
       }
+      if ("ritmo" in m) {
+        if (m.ritmo !== null && (!Number.isFinite(m.ritmo) || m.ritmo < 0 || m.ritmo > 1)) return mal("ritmo");
+        dec.ritmo = m.ritmo;
+      }
       if ("carril" in m) {
         if (m.carril !== null && !entero(m.carril)) return mal("carril");
         dec.carril = m.carril;
@@ -16027,7 +16056,7 @@ async function crearServidor(o = {}) {
     let n2 = 0;
     for (let e of espectadores.values()) e.conexiones.size && n2++;
     return n2;
-  }, n = 0, cuadro = 0, textos = /* @__PURE__ */ new Map(), autos = /* @__PURE__ */ new Map(), eventos = [], ultimo = { fila: "[]", stats: "", feed: "", espectadores: -1 }, reglas = { maxSinDecidir: MAX_SIN_DECIDIR, maxFila: MAX_FILA, maxNombre: MAX_NOMBRE }, lentaDe = (b) => lenta(b, { cortoDe, auto: autos.get(b.id) ?? null }), refrescarAuto = (b) => {
+  }, n = 0, cuadro = 0, textos = /* @__PURE__ */ new Map(), autos = /* @__PURE__ */ new Map(), eventos = [], ultimo = { fila: "[]", stats: "", feed: "", espectadores: -1 }, reglas = { maxSinDecidir: MAX_SIN_DECIDIR, maxFila: MAX_FILA, maxNombre: MAX_NOMBRE, vel: { min: V_MIN, max: V_MAX, vacioK: V_VACIO_K } }, lentaDe = (b) => lenta(b, { cortoDe, auto: autos.get(b.id) ?? null }), refrescarAuto = (b) => {
     b.ctrl ? autos.set(b.id, sim.predecir(b)) : autos.delete(b.id);
   }, feedPublico = () => sim.feed.map((f) => ({ t: Math.round(f.t * 100) / 100, text: f.text }));
   sim.hooks.entra = (b, esp) => {

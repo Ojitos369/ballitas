@@ -195,7 +195,7 @@ Una ballita deja de existir cuando una `i` ya no trae su id (tras pasar por la f
 
 `Fila = { nombre: string, de: string (corto), t: number }`, en orden (el índice 0 es la siguiente en entrar).
 
-`Dec = { destino?: number, ruta?: { way: number, r: number }, carril?: number, ritmo?: number \| null }`. `ritmo` acepta un número finito entre 0 y 1 o `null` (automático), se manda en el mismo `decidir` que los demás campos y persiste mientras dure el control. `Lenta.ritmo` publica esa consigna (`null` si es automática); no agrega campos a `Rapida`. En tramos con detalle, `reglas.vel.min/max` son u/s y limitan la consigna; en tramos `air`, el objetivo sube a `max * vacioK` aunque exista control.
+`Dec = { destino?: number, ruta?: { way: number, r: number }, carril?: number, ritmo?: number \| null }`. `ritmo` acepta un número finito entre 0 y 1 o `null` (automático), se manda en el mismo `decidir` que los demás campos y persiste mientras dure el control. `Lenta.ritmo` publica esa consigna (`null` si es automática); no agrega campos a `Rapida`. En tramos con detalle, `reglas.vel.min/max` son u/s REALES (la física usa `V/TRAVEL_SLOW`; `speed` en la tupla va en unidades de sim, la UI muestra `speed·TRAVEL_SLOW`) y limitan la consigna; en tramos `air`, el objetivo sube a `max * vacioK` aunque exista control.
 
 **`Rapida`** — tupla posicional (índices fijos; codificador y decodificador en `front/src/Core/protocolo.js`):
 
@@ -380,8 +380,8 @@ energía, puntos y compañeras cambian). El carril por defecto es «al azar».
 
 `mundo.opciones(b)` devuelve todo ya calculado. La previsión usa la media armónica ponderada por longitud de la velocidad objetivo
 de cada tramo (`V_MIN..V_MAX`, o `V_MAX·V_VACIO_K` si es vacío); para control con consigna toma `b.ritmo`.
-`eta` está en segundos de sim: `eta = route.length / velMedia`; `dE = −(eta·DRAIN_E + route.length·TRAVEL_E_LEN·theme.ecost)`;
-`dP = eta·(theme.pps·PPS_K − DRAIN_P)`; duración real ≈ `eta / TRAVEL_SLOW`.
+`eta` está en segundos de sim: `eta = route.length / velMedia`; `dE = −(eta·DRAIN_E·TRAVEL_DRAIN_K + route.length·TRAVEL_E_LEN·theme.ecost)` (`TRAVEL_DRAIN_K` = 0,9: reloj de drenaje e ingresos durante el viaje, compensa que los viajes duran más);
+`dP = eta·TRAVEL_DRAIN_K·(theme.pps·PPS_K − DRAIN_P)`; duración real ≈ `eta / TRAVEL_SLOW`.
 
 **Planeta** (una tarjeta por cada `way` de `world.waysFrom[origen]`):
 
@@ -523,7 +523,7 @@ el montaje final (dos líneas en `Pages/Main/index.jsx`) y la prueba de punta a 
 Comprobaciones que hace: tick y bytes; fila (6 ballitas entraron de la fila en 10 min); decisiones (5/5); inactividad
 (3 casos, los 3 liberados en la tercera llegada); determinismo (tabla de 1.1); interpolación (tabla de 1.1).
 
-Equivalencia con la sim actual (sin entradas, semilla 369, 18 000 ticks = 10 min): huella de `Sim` actual `b11c0191785ad5e6`, huella de `SimMundo` `b11c0191785ad5e6`: **iguales**. Los ganchos no alteran la sim cuando nadie los usa. Memoria de ese proceso (que además corrió todas las mediciones: varios mundos y sims): 488 MB residentes, 90 MB de montículo; es una cota superior, el servidor real con un solo mundo debe medirse en P1.
+Huella vigente tras la pieza VEL (`node back/mundo/huella.mjs 369 18000`): `c35a6dfc8049e791` con rutas dinámicas y `298d797b7ecdd86f` con `rutas=0` (la velocidad acotada cambió la sim; las huellas anteriores ya no valen). Equivalencia con la sim de entonces (sin entradas, semilla 369, 18 000 ticks = 10 min): huella de `Sim` actual `b11c0191785ad5e6`, huella de `SimMundo` `b11c0191785ad5e6`: **iguales**. Los ganchos no alteran la sim cuando nadie los usa. Memoria de ese proceso (que además corrió todas las mediciones: varios mundos y sims): 488 MB residentes, 90 MB de montículo; es una cota superior, el servidor real con un solo mundo debe medirse en P1.
 
 Límites del prototipo: no abre sockets ni mide el relevo de FastAPI (cifras de red = bytes de carga útil, sin
 cabeceras de trama, 2–4 B cada una); el determinismo se comprobó en Node en esta máquina, no entre navegadores (no se
