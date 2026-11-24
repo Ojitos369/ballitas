@@ -9,6 +9,7 @@ import {
   MECHANISMS, THEME_MECHS, wallFrame, laneFrame, laneAngle, nearestLane, angDiff, segmentTangent,
   laneRelief, reliefSlope, OUT_GATES, IN_GATES, SPHERE_R, buildWorld, setWorldPicks,
   laneLength, laneCurve, switchArc, braidEnv, switchPath, CARRILES, CAMBIOS,
+  KINDS,
 } from './world.js'
 
 const { world } = new Sim({ rng: mulberry32(1) })
@@ -182,7 +183,7 @@ test('escala del mundo: constantes, radios relativos, 3 obstáculos/mitad y tiem
   const sim = new Sim({ rng: mulberry32(19), rutas: false })
   const entered = new Map()
   const durations = []
-  for (let i = 0; i < 3000; i++) {
+  for (let i = 0; i < 4500; i++) {
     for (const b of sim.ballitas) {
       if (b.phase === 'travel' && !entered.has(b.id)) entered.set(b.id, sim.t)
       else if (b.phase !== 'travel' && b.phase !== 'dying' && b.phase !== 'gone' && entered.has(b.id)) {
@@ -198,7 +199,9 @@ test('escala del mundo: constantes, radios relativos, 3 obstáculos/mitad y tiem
   // tope 117 -> 130: el mapa más grande (rutas más separadas) alarga ~5% los viajes. 130 -> 140: con ~13 viajes la media de
   // una sola semilla varía ±12 s (main ya daba 136-144 s con las semillas 22 y 5); la trenza abierta desde las uniones
   // no alarga los viajes (12 semillas, ~175 viajes: 127.3 s antes, 125.1 s después, ±4.8 s; carriles +0.3% de largo)
-  assert.ok(avgDur >= 45 && avgDur <= 140, `duración media de viaje fuera de rango 2-3x: ${avgDur.toFixed(1)}s`)
+  // VEL: con la velocidad acotada (mediana real ~56 u/s en detalle, antes ~76) el viaje dura ~208 s reales (6 semillas, 4500 ticks:
+  // 185-234 s; semilla 19: 216 s) frente a ~140 s en main; rango = medido ±20 % (sube el mínimo: ya no hay viajes de 140 s)
+  assert.ok(avgDur >= 165 && avgDur <= 260,`duración media de viaje fuera de rango 2-3x: ${avgDur.toFixed(1)}s`)
 })
 
 test('caminos trenzados: puntas comunes, separacion media, roll y arcos finitos', () => {
@@ -818,19 +821,36 @@ test('rutas dinámicas: solo se deciden rutas activas y una decisión que queda 
 })
 
 
-test('ritmo controlado: m?nimos/m?ximos acotados, auto y aceleraci?n suave', () => {
+test('ritmo controlado: mínimos/máximos reales acotados, auto y aceleración suave', () => {
   assert.ok(V_MIN > 0 && Math.abs(V_MIN / V_MAX - 0.4) < 1e-9 && V_VACIO_K > 1)
   assert.equal(esVacio({ air: true }), true); assert.equal(esVacio({ air: false }), false)
-  for (const [r, v] of [[0, V_MIN], [1, V_MAX]]) {
-    const s = new Sim({ seed: 369, rng: mulberry32(369), rutas: false }); const b = s.ballitas[0]
-    assert.equal(s.tomar(b.id, 'ritmo').ok, true)
-    for (let i = 0; i < 30000 && (b.phase !== 'travel' || esVacio(b.seg)); i++) s.tick(0.01)
-    assert.equal(b.phase, 'travel'); assert.equal(esVacio(b.seg), false)
-    const antes = b.speed; assert.equal(s.decidir(b.id, 'ritmo', { ritmo: r }).ok, true)
-    for (let i = 0; i < 300; i++) s.tick(0.01)
-    assert.ok(Math.abs(b.speed - v) <= v * 0.03, `consigna ${r}: ${b.speed} frente a ${v}`)
-    assert.ok(Math.abs(b.speed - antes) <= V_MAX * 0.15 * 3.1, 'rampa <=15 % de V_MAX/s')
-    assert.equal(s.decidir(b.id, 'ritmo', { ritmo: null }).ok, true); assert.equal(b.ritmo, null)
-    assert.equal(s.decidir(b.id, 'ritmo', { ritmo: 1.1 }).error, 'ritmo')
+  const real = (b) => b.speed * TRAVEL_SLOW // V_MIN/V_MAX están en u/s reales; la física va en u por s de sim
+  const s = new Sim({ seed: 369, rng: mulberry32(369), rutas: false }); const b = s.ballitas[0]
+  assert.equal(s.tomar(b.id, 'ritmo').ok, true)
+  for (let i = 0; i < 30000 && (b.phase !== 'travel' || esVacio(b.seg)); i++) s.tick(0.01)
+  assert.equal(b.phase, 'travel'); assert.equal(esVacio(b.seg), false)
+  // de V_MIN a V_MAX en 1,5-2,5 s REALES y sin escalones (cambio por cuadro <= la pendiente de la rampa + 5 %)
+  const t10 = (consigna, meta) => {
+    assert.equal(s.decidir(b.id, 'ritmo', { ritmo: consigna }).ok, true)
+    let t = 0; let prev = real(b); let maxPaso = 0
+    while (Math.abs(real(b) - meta) > meta * 0.03 && t < 6 && b.phase === 'travel' && !esVacio(b.seg)) { s.tick(0.01); t += 0.01; maxPaso = Math.max(maxPaso, Math.abs(real(b) - prev)); prev = real(b) }
+    return { t, maxPaso }
   }
+  const abajo = t10(0, V_MIN); assert.ok(real(b) >= V_MIN * 0.97 && real(b) <= V_MIN * 1.03, `ritmo 0: ${real(b)} frente a ${V_MIN}`)
+  const arriba = t10(1, V_MAX)
+  if (!esVacio(b.seg)) assert.ok(Math.abs(real(b) - V_MAX) <= V_MAX * 0.03, `ritmo 1: ${real(b)} frente a ${V_MAX}`)
+  assert.ok(arriba.t >= 1.3 && arriba.t <= 2.5, `V_MIN -> V_MAX en ${arriba.t.toFixed(2)} s reales`)
+  assert.ok(arriba.maxPaso <= ((V_MAX - V_MIN) / 2) * 0.01 * 1.1 + 1e-9, `escalón de ${arriba.maxPaso.toFixed(3)} u/s por cuadro`)
+  assert.equal(s.decidir(b.id, 'ritmo', { ritmo: null }).ok, true); assert.equal(b.ritmo, null)
+  assert.equal(s.decidir(b.id, 'ritmo', { ritmo: 1.1 }).error, 'ritmo')
+  void abajo
+})
+
+test('ritmo automático: usa tipos reales de KINDS (rápido en rampa, lento en horquilla) y queda en 35-75 % del rango', () => {
+  const s = new Sim({ seed: 369, rng: mulberry32(369), rutas: false }); const b = s.ballitas[0]
+  const r = (kind) => s.autoRitmo(b, { kind })
+  assert.ok(r('rampa') > r('cascada') - 1e-9 && r('rampa') > r('horquilla'))
+  for (const k of Object.keys(KINDS)) { const v = r(k); assert.ok(v >= 0.35 - 1e-9 && v <= 0.75 + 1e-9, `${k}: ${v}`) }
+  assert.ok(r('turbina') > r('recto_inexistente'), 'rápido > neutro')
+  assert.ok(r('embudo') < r('recto_inexistente'), 'lento < neutro')
 })

@@ -97,7 +97,7 @@ export const V_MIN = V_MIN_REAL
 const FV_MAX = V_MAX_REAL / TRAVEL_SLOW // unidades de la física (u por s de sim)
 const FV_MIN = V_MIN_REAL / TRAVEL_SLOW
 // Multiplicador de FV_MAX en espacio vacío (ahí `ritmo` no aplica): ver REPORTE_VEL.md para el valor medido.
-export const V_VACIO_K = 4.6
+export const V_VACIO_K = 7
 const RITMO_AUTO_MIN = 0.35 // el automático se mueve entre el 35 % y el 75 % del rango según rasgo y tipo de tramo
 const RITMO_AUTO_MAX = 0.75
 const T_RAMPA = 2 // s REALES de FV_MIN a FV_MAX (aceleración lineal: la velocidad nunca da escalones)
@@ -109,7 +109,7 @@ const KIND_RAPIDO = ['rampa', 'turbina', 'hielo_resbaloso', 'cascada']
 const KIND_LENTO = ['horquilla', 'rizo', 'sacacorchos', 'espiral', 'embudo', 'pantano']
 // Un único factor sobre el reloj de drenaje/ingresos DURANTE el viaje: con FV_MAX menor los viajes duran más tiempo de sim;
 // esto devuelve muertes/min y población al nivel de main sin tocar TRAVEL_SLOW (ver REPORTE_VEL.md).
-export const TRAVEL_DRAIN_K = 0.8
+export const TRAVEL_DRAIN_K = 0.9
 export const esVacio = (seg) => !!seg?.air
 const LANE_EASE = 3.5 // rapidez con la que la ballita sigue el vaivén de su carril
 const RAIL_EASE = 6 // rapidez con la que se pega a la pared (o se separa en el aire)

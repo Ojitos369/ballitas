@@ -35,13 +35,13 @@ for (let i = 0; i < pasos; i++) {
 const q = (xs, p) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : NaN }
 const f = (x) => Number(x.toFixed(2))
 const tot = muestras.detalle.length + muestras.vacio.length
-const resumen = (xs) => ({ n: xs.length, p5: f(q(xs, 0.05)), mediana: f(q(xs, 0.5)), p95: f(q(xs, 0.95)), max: f(q(xs, 1)), min: f(q(xs, 0)) })
+const resumen = (xs) => ({ n: xs.length, p5: f(q(xs, 0.05)), media: f(xs.reduce((s, x) => s + x, 0) / xs.length), mediana: f(q(xs, 0.5)), p95: f(q(xs, 0.95)), max: f(q(xs, 1)), min: f(q(xs, 0)) })
 const mediaDur = viajes.reduce((s, v) => s + v.real, 0) / (viajes.length || 1)
 const errEta = viajes.reduce((s, v) => s + Math.abs(v.eta - v.real) / v.real, 0) / (viajes.length || 1)
 console.log(JSON.stringify({
   raiz, semilla, minutos,
   detalle: resumen(muestras.detalle), vacio: resumen(muestras.vacio),
   pctDetalle: f(100 * muestras.detalle.length / tot), pctVacio: f(100 * muestras.vacio.length / tot),
-  viajes: viajes.length, duracionMediaReal: f(mediaDur), errorMedioEta: f(errEta),
+  viajes: viajes.length, vacioSegPorViaje: f(muestras.vacio.length * dt / (viajes.length || 1)), duracionMediaReal: f(mediaDur), errorMedioEta: f(errEta),
   muertes: muertos.size, muertesPorMin: Number((muertos.size / minutos).toFixed(4)), poblacionMedia: f(poblacion / pasos),
 }, null, 2))
