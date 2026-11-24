@@ -102,3 +102,12 @@ test('protocolo: rutas activas en la bienvenida y cambios en d.rutas; el cliente
   const set = new Set([1, 2]); assert.deepEqual(aplicarRutas(set, a), { on: [5], off: [1] }); assert.deepEqual(aplicarRutas(set, a), { on: [], off: [] })
   assert.deepEqual(aplicarRutas(set, { on: ['x', 2.5] }), { on: [], off: [] }); assert.deepEqual([...set], [2, 5])
 })
+
+test('protocolo: ritmo nulo o acotado se valida y viaja por la parte lenta', () => {
+  const b = sim.ballitas[0]
+  b.ritmo = 0.4
+  assert.equal(lenta(b).ritmo, 0.4)
+  assert.equal(validar(JSON.stringify({ k: 'decidir', b: 1, ritmo: 0.25 })).m.dec.ritmo, 0.25)
+  assert.equal(validar(JSON.stringify({ k: 'decidir', b: 1, ritmo: null })).m.dec.ritmo, null)
+  for (const ritmo of [-0.01, 1.01, '0.5']) assert.equal(validar(JSON.stringify({ k: 'decidir', b: 1, ritmo })).error, 'ritmo')
+})

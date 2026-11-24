@@ -1,6 +1,8 @@
 // Protocolo del mundo compartido (docs/mundo_compartido.md, sección 2). Lo usan el servidor (back/mundo/servidor.mjs)
 // y el cliente (Core/mundo/remoto.js). Sin dependencias: solo lee campos de la ballita y devuelve datos planos.
 // Tramas de texto JSON; todo mensaje lleva `k`. Los del cliente pueden llevar `q`, que vuelve en `ok` o `error`.
+import { V_MIN, V_MAX, V_VACIO_K } from './sim.js'
+
 export const V = 1
 export const HZ = 30 // ticks por segundo del servidor
 export const CADA = 3 // ticks por instantánea rápida (10 Hz)
@@ -67,7 +69,7 @@ export function lenta(b, { cortoDe = null, auto = null } = {}) {
     react: b.react ? { mood: b.react.mood, until: r2(b.react.until) } : null,
     age: Math.floor(b.age), score: Math.round(b.score), visits: b.visits, cause: b.cause, visited: b.visited, mechs: b.mechs,
     lastSwitch: b.lastSwitch ? { ...b.lastSwitch, until: r2(b.lastSwitch.until) } : null, log: b.log.slice(0, MAX_LOG),
-    ctrl: corto(cortoDe, b.ctrl), formadaPor: corto(cortoDe, b.formadaPor), dec: b.dec ?? {}, sinDecidir: b.sinDecidir ?? 0,
+    ctrl: corto(cortoDe, b.ctrl), formadaPor: corto(cortoDe, b.formadaPor), dec: b.dec ?? {}, ritmo: b.ritmo ?? null, sinDecidir: b.sinDecidir ?? 0,
     auto: auto ? { way: auto.way.idx, r: auto.route.r } : null,
   }
 }
@@ -140,6 +142,7 @@ export function validar(texto) {
         if (m.ruta !== null && !(m.ruta && typeof m.ruta === 'object' && entero(m.ruta.way) && entero(m.ruta.r))) return mal('ruta')
         dec.ruta = m.ruta === null ? null : { way: m.ruta.way, r: m.ruta.r }
       }
+      if ('ritmo' in m) { if (m.ritmo !== null && (!Number.isFinite(m.ritmo) || m.ritmo < 0 || m.ritmo > 1)) return mal('ritmo'); dec.ritmo = m.ritmo }
       if ('carril' in m) { if (m.carril !== null && !entero(m.carril)) return mal('carril'); dec.carril = m.carril }
       return { m: { k: 'decidir', q, b: m.b, dec } }
     }

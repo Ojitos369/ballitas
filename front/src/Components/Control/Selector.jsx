@@ -208,7 +208,7 @@ function DetalleCarril({ item, onElegir, elegida }) {
               {item.penalizacion && (
                 <li>
                   <span>Si falla el evento</span>
-                  <span className="neg">−{item.penalizacion.velPct}% velocidad · −{item.penalizacion.puntos} ⭐</span>
+                  <span className="neg">−{item.penalizacion.puntos} ⭐</span>
                 </li>
               )}
             </ul>

@@ -13,7 +13,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { performance } from 'node:perf_hooks'
 // ruta relativa: back/ no tiene node_modules; `ws` vive en el front (y el empaquetado lo incluye)
 import { WebSocketServer } from '../../front/node_modules/ws/wrapper.mjs'
-import { Sim, MAX_SIN_DECIDIR, MAX_FILA, MAX_NOMBRE, GRACIA_DESCONEXION } from '../../front/src/Core/sim.js'
+import { Sim, MAX_SIN_DECIDIR, MAX_FILA, MAX_NOMBRE, GRACIA_DESCONEXION, V_MIN, V_MAX, V_VACIO_K } from '../../front/src/Core/sim.js'
 import { mulberry32, setWorldPicks, WORLD_GEN } from '../../front/src/Core/world.js'
 import * as P from '../../front/src/Core/protocolo.js'
 
@@ -71,7 +71,7 @@ export async function crearServidor(o = {}) {
   const autos = new Map() // id de ballita -> sim.predecir(b) (solo controladas; se refresca una vez por segundo)
   let eventos = [] // { k: 'entra' | 'libre', b, de?, motivo? } desde el último `d`
   const ultimo = { fila: '[]', stats: '', feed: '', espectadores: -1 }
-  const reglas = { maxSinDecidir: MAX_SIN_DECIDIR, maxFila: MAX_FILA, maxNombre: MAX_NOMBRE }
+  const reglas = { maxSinDecidir: MAX_SIN_DECIDIR, maxFila: MAX_FILA, maxNombre: MAX_NOMBRE, vel: { min: V_MIN, max: V_MAX, vacioK: V_VACIO_K } }
   const lentaDe = (b) => P.lenta(b, { cortoDe, auto: autos.get(b.id) ?? null })
   const refrescarAuto = (b) => { if (b.ctrl) autos.set(b.id, sim.predecir(b)); else autos.delete(b.id) }
   const feedPublico = () => sim.feed.map((f) => ({ t: Math.round(f.t * 100) / 100, text: f.text }))

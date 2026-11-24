@@ -2,7 +2,7 @@
 // WebSocket (protocolo en ../protocolo.js) y expone la misma forma que la Sim local. No simula: interpola.
 import * as THREE from 'three'
 import { buildWorld, setWorldPicks, WORLD_GEN, KINDS, OBSTACLES, CARRILES } from '../world.js'
-import { nombreUnico } from '../sim.js'
+import { nombreUnico, V_MIN, V_MAX, V_VACIO_K } from '../sim.js'
 import { V, PING_CADA, aplicarRutas } from '../protocolo.js'
 import { crearInterpolador } from './interpola.js'
 import { opcionesDe } from './opciones.js'
@@ -42,7 +42,7 @@ export function conectarRemoto({ url, semilla = 369, timeout = 5000 } = {}) {
     const api = {
       world: null, ballitas, t: 0, stats: {}, feed: [], seed: semilla, pop: 0, rng: Math.random, rngDialogos: Math.random,
       modo: 'remoto', get estado() { return estado }, yo: { corto: '' }, fila: [], espectadores: 0,
-      reglas: { maxSinDecidir: 3, maxFila: 30, maxNombre: 16 }, puede: { velocidad: false },
+      reglas: { maxSinDecidir: 3, maxFila: 30, maxNombre: 16, vel: { min: V_MIN, max: V_MAX, vacioK: V_VACIO_K } }, puede: { velocidad: false },
       activas: null, rutasRev: 0, // rutas dinámicas: Set de way.idx activos (null = todas) y contador de cambios
       get tDibujo() { return interp?.tDibujo ?? 0 }, // segundos de sim que se están dibujando (sondas)
       tick() { // el dt no importa: el reloj es el del servidor
@@ -79,7 +79,7 @@ export function conectarRemoto({ url, semilla = 369, timeout = 5000 } = {}) {
           ang: 0, off: 0, hy: 0, lat: 0, roll: 0, slope: 0, impact: 0, vis: 1, airborne: false, onLane: true, snap: 0,
           walk: null, walkPath: null, flight: null, sw: null, log: [], visited: [], visitedRoutes: {}, mechs: {}, flags: {},
           mood: 'feliz', thought: null, react: null, plan: null, cause: null, lastSwitch: null,
-          ctrl: null, formadaPor: null, mia: false, dec: {}, sinDecidir: 0, auto: null,
+          ctrl: null, formadaPor: null, mia: false, dec: {}, ritmo: null, sinDecidir: 0, auto: null,
         }
         registry.set(b.id, b); ballitas.push(b)
       }

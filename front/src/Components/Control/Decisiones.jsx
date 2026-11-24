@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { themeColor } from './previas.js'
+import Velocidad from './Velocidad.jsx'
 
 const colorDe = (b) => `hsl(${Math.round((b?.genome?.hue ?? 0.5) * 360)} 75% 60%)`
 
@@ -117,6 +118,7 @@ export default function Decisiones({
 
   return (
     <section ref={barRef} className="ctrl-barra-dec" aria-label="Decisiones de control para el siguiente viaje">
+      <Velocidad mundo={mundo} ballita={miBallita} />
       <div className="ctrl-barra-dec-top">
         <button
           type="button"

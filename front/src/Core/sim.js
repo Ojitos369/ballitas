@@ -64,7 +64,7 @@ export const POP = 10
 export const TIME_SCALE = 4.5
 // El viaje por tubos corre en cámara lenta: física, drenajes y mecanismos avanzan TRAVEL_SLOW s por segundo real,
 // así el equilibrio (energía/puntos por tramo) queda igual que con la escala 2.5 calibrada.
-export const TRAVEL_SLOW = 2.5 / TIME_SCALE
+export const TRAVEL_SLOW = 1.5
 const TRAITS = ['valentia', 'curiosidad', 'apetito', 'sociabilidad', 'animo', 'velocidad']
 const GENES = ['prefs', 'ways', 'routes', 'kinds']
 // Equilibrio: un ciclo destino + viaje dura ~60-65 s (el viaje ~2.5x más largo) y sólo rinde un destino.
@@ -92,9 +92,14 @@ export const PPS_K = 0.35 / 2.5 // escala de los puntos/s del tema
 const MAP_SPEED_K = (SIZE_K / 2.5) * 1.42 * 1.14 // SIZE_K ya lleva ANCHO_K (1.52); 1.14 = el extra de `spread` de las rutas en world.js (los viajes duraban 142.6 s; meta: la duración de main) // compensa la ampliación de arcos, alturas y desvíos de rutas
 // Física del tubo. Distancias, velocidades y aceleraciones escalan con el trazado (TRACK_K): mismos tiempos de carrera.
 export const TUBE_SPEED_K = 2.4 // escala la velocidad base dentro de los tubos largos (~900u)
-const GRAV = 24 * TRACK_K
-const FRIC = 0.14
-const VMAX = 48 * TRACK_K * MAP_SPEED_K
+// Base medida en main con semilla 369 durante 10 min: mediana de detalle 139.75 u/s.
+// V_MAX = 55 % de esa mediana; la rampa limita el cambio al 15 % de V_MAX por segundo.
+export const V_MAX = 76.86
+export const V_MIN = V_MAX * 0.4
+export const V_VACIO_K = 3
+const ACEL_RITMO = V_MAX * 0.15
+const ACEL_VACIO = V_MAX * V_VACIO_K * 2 // cruza el salto completo entre V_MIN y V_MAX·vacioK en <1 s
+export const esVacio = (seg) => !!seg?.air
 const LANE_EASE = 3.5 // rapidez con la que la ballita sigue el vaivén de su carril
 const RAIL_EASE = 6 // rapidez con la que se pega a la pared (o se separa en el aire)
 const G_WALL = 24 * TRACK_K // gravedad hacia la pared del carril: tras una cresta la ballita vuela y cae a su pista
@@ -316,7 +321,7 @@ export class Sim {
       wall: up.clone().negate(), off: 0, rail: 0, roll: 0, snap: 0,
       lane: 0, carril: 0, ang: 0, sw: null, mechs: {}, vis: 1,
       hy: 0, vy: 0, airborne: false, flight: null, impact: 0, slope: 0, lat: 0, latV: 0, edge: 0, onLane: true,
-      thought: null, react: null, mood: 'feliz', speed: 0, cause: null,
+      thought: null, react: null, mood: 'feliz', speed: 0, ritmo: null, cause: null,
     }
     b.arch = archetype(genome)
     this.ballitas.push(b)
@@ -360,7 +365,7 @@ export class Sim {
   dejar(id, espectador, motivo = 'dejar') {
     const b = this.ballitas.find((o) => o.id === id)
     if (!b || !b.ctrl || b.ctrl !== espectador) return { ok: false, error: 'no_controlas' }
-    b.ctrl = null; b.dec = {}; b.sinDecidir = 0
+    b.ctrl = null; b.dec = {}; b.ritmo = null; b.sinDecidir = 0
     this.hooks.libre?.(b, motivo)
     return { ok: true }
   }
@@ -386,6 +391,10 @@ export class Sim {
         if (!w || !Number.isInteger(dec.ruta.r) || !w.routes[dec.ruta.r]) return { ok: false, error: 'ruta' }
         n.ruta = { way: w.idx, r: dec.ruta.r }; n.destino = w.to // elegir ruta fija también el planeta
       }
+    }
+    if (dec && 'ritmo' in dec) {
+      if (dec.ritmo !== null && (!Number.isFinite(dec.ritmo) || dec.ritmo < 0 || dec.ritmo > 1)) return { ok: false, error: 'ritmo' }
+      b.ritmo = dec.ritmo; b.ritmoDecidido = true
     }
     if (dec && 'carril' in dec) {
       if (dec.carril == null) delete n.carril
@@ -433,8 +442,7 @@ export class Sim {
   // Previsión de un viaje (fórmulas de planUtility): duración real en s, y cambio de energía y puntos.
   prevision(b, way, route) {
     const obs = route.segments.slice(1, -1)
-    const vel = obs.reduce((s, o) => s + (o.speedK ?? 1), 0) / Math.max(1, obs.length)
-    const eta = route.length / (this.cruise(b) * TUBE_SPEED_K * vel + 8 * TRACK_K)
+    const eta = route.length / (V_MIN + (V_MAX - V_MIN) * 0.5)
     return { seg: eta / TRAVEL_SLOW, dE: -(eta * DRAIN_E + route.length * TRAVEL_E_LEN * way.theme.ecost), dP: eta * (way.theme.pps * PPS_K - DRAIN_P) }
   }
 
@@ -510,7 +518,7 @@ export class Sim {
       this.pool.sort((x, y) => y.fitness - x.fitness)
       this.pool.length = Math.min(this.pool.length, 24)
       this.stats.muertas++
-      if (b.ctrl) { b.ctrl = null; b.dec = {}; this.hooks.libre?.(b, 'muerte') } // al morir se acaba el control
+      if (b.ctrl) { b.ctrl = null; b.dec = {}; b.ritmo = null; this.hooks.libre?.(b, 'muerte') } // al morir se acaba el control
       this.hooks.muere?.(b)
       this.stats.mejorEdad = Math.max(this.stats.mejorEdad, b.age)
       this.feed.unshift({ t: this.t, text: `${b.name} murió por falta de ${b.cause} (${Math.round(b.age)}s)` })
@@ -625,9 +633,8 @@ export class Sim {
   planUtility(b, way, route, nextDest, peers, halfFactor = 1, ruido = true) {
     const g = b.genome; const t = g.traits
     const obs = route.segments.slice(1, -1)
-    const avgSpeedK = obs.reduce((s, o) => s + (o.speedK ?? 1), 0) / Math.max(1, obs.length)
     const len = route.length * halfFactor
-    const eta = len / (this.cruise(b) * TUBE_SPEED_K * avgSpeedK + 8 * TRACK_K)
+    const eta = len / (V_MIN + (V_MAX - V_MIN) * this.autoRitmo(b, route.segments[Math.floor(route.segments.length / 2)]))
     const costE = eta * DRAIN_E + len * TRAVEL_E_LEN * way.theme.ecost
     const circuitP = (eta * way.theme.pps * PPS_K) / 10
 
@@ -710,7 +717,7 @@ export class Sim {
     b.rutaFija = ruta
     b.carrilFijo = d.carril ?? null; if (d.carril != null) usado.push('carril')
     b.viajeDecidido = usado.length > 0
-    if (b.ctrl) b.dec = {}
+    if (b.ctrl) b.dec = b.ritmo == null ? {} : { ritmo: b.ritmo }
     const destNode = this.world.nodes[best.way.to]
     b.plan = {
       destino: `${destNode.name} · ${best.nextDest.name}`,
@@ -728,8 +735,13 @@ export class Sim {
   }
 
   // ───────────── circuito: rodar por los tubos ─────────────
-  eta(b, way) { return way.length / (this.cruise(b) * TUBE_SPEED_K + 8 * TRACK_K) }
-
+  eta(b, way) { return way.length / (V_MIN + (V_MAX - V_MIN) * this.autoRitmo(b, way.routes?.[0]?.segments?.[1])) }
+  autoRitmo(b, seg) {
+    let r = 0.35 + 0.4 * b.genome.traits.velocidad
+    if (['horquilla', 'rizo', 'sacacorchos', 'espiral', 'embudo'].includes(seg?.kind)) r *= 0.65
+    else if (seg?.kind === 'recta') r = Math.min(1, r + 0.18)
+    return clamp(r, 0, 1)
+  }
   enterSeg(b, seg) {
     const prev = b.phase === 'travel' ? b.seg : null
     if (!prev) {
@@ -758,7 +770,8 @@ export class Sim {
       b.route = b.way.routes[seg.route]
       if (b.route !== prevRoute) b.visitedRoutes[b.route.idx] = (b.visitedRoutes[b.route.idx] || 0) + 1
     }
-    b.speed = Math.max(b.speed, seg.boost * 1.35 * MAP_SPEED_K, this.cruise(b) * TUBE_SPEED_K * (seg.speedK ?? 1))
+    if (!prev) b.speed = V_MIN + (V_MAX - V_MIN) * (b.ctrl && b.ritmo != null ? b.ritmo : this.autoRitmo(b, seg))
+    else if (!esVacio(prev)) b.speed = clamp(b.speed, V_MIN, V_MAX)
     if (WOW.includes(seg.kind)) this.say(b, seg.kind)
   }
 
@@ -819,13 +832,11 @@ export class Sim {
     const rs = s.air || b.sw || b.airborne ? 0 : reliefSlope(s, b.lane, b.segT)
     b.slope = (T.y - b.wall.y * rs) / Math.hypot(1, rs)
     // velocidad: la gravedad acelera al bajar y frena al subir; el tubo roza, el aire no
-    b.speed += (-GRAV * b.slope - FRIC * s.drag * b.speed) * dt
-    // cuesta arriba puede ir más lenta que su crucero (se nota la subida)
-    const climb = 1 - 0.45 * clamp(b.slope * 4, 0, 1)
-    const minV = climb * this.cruise(b) * TUBE_SPEED_K * clamp(s.kind === 'embudo' ? 0.6 : (s.speedK ?? 1), 0.45, 1.8)
-    let maxV = VMAX * (s.kind === 'portal' ? 1.35 : s.kind === 'hielo_resbaloso' ? 1.2 : 1)
-    if (b.sw && !b.sw.failed) maxV *= 1.15
-    b.speed = clamp(b.speed, minV, maxV)
+    const vacio = esVacio(s)
+    const objetivo = vacio ? V_MAX * V_VACIO_K : V_MIN + (V_MAX - V_MIN) * (b.ctrl && b.ritmo != null ? b.ritmo : this.autoRitmo(b, s))
+    const acel = vacio || b._vacioAnterior ? ACEL_VACIO : ACEL_RITMO
+    b.speed += clamp(objetivo - b.speed, -acel * dt, acel * dt)
+    b._vacioAnterior = vacio
 
     // carril: la ballita va pegada a su pared (o vuela entre paredes si hay un mecanismo en curso)
     this.laneStep(b, s, dt)
@@ -848,7 +859,7 @@ export class Sim {
     b.carril = Math.floor(this.rng() * CARRILES) // cae en un carril al azar del camino destino
     b.carrilFijo = null // el carril decidido valía hasta el primer evento
     b.lastSwitch = { kind: f.sw.kind, name: f.sw.name, lane: b.seg.lanes?.find((l) => l.id === f.sw.to)?.name ?? 'carril', carril: b.carril, until: this.t + 8 }
-    if (f.failed) { b.speed *= 0.7; b.p -= 1 + f.sw.risk * 3; b.react = { mood: 'asustada', until: this.t + 1.2 }; this.say(b, 'falla', { m: f.sw.name }) }
+    if (f.failed) { b.p -= 1 + f.sw.risk * 3; b.react = { mood: 'asustada', until: this.t + 1.2 }; this.say(b, 'falla', { m: f.sw.name }) }
     else { b.p += f.sw.reward.p; b.e += f.sw.reward.e; b.score += Math.max(0, f.sw.reward.p) }
     this.resetSurface(b)
     b.ang = laneAngle(s, b.lane, b.segT); b.rail = b.off = s.air ? 0 : s.radius - BALL_R
@@ -908,7 +919,6 @@ export class Sim {
         const hit = vs - b.vy // > 0: velocidad de choque contra el firme
         b.hy = h
         b.impact = Math.max(b.impact, clamp(hit / (6 * TRACK_K), 0, 1))
-        b.speed *= 1 - 0.05 * clamp(hit / (6 * TRACK_K), 0, 1)
         if (hit > 2.5 * TRACK_K) b.vy = vs + hit * BOUNCE // rebote amortiguado
         else { b.airborne = false; b.vy = vs }
       }
@@ -931,7 +941,7 @@ export class Sim {
       b.lat = sg * edge; b.edge = sg
       if (b.latV * sg > 0) {
         b.impact = Math.max(b.impact, clamp(Math.abs(b.latV) / (8 * TRACK_K), 0, 0.6))
-        b.latV *= -LAT_EDGE; b.speed *= 0.995
+        b.latV *= -LAT_EDGE
       }
     }
   }
@@ -981,11 +991,10 @@ export class Sim {
     const fail = this.rng() < sw.fail * (1.25 - b.genome.traits.valentia * 0.5)
     b.sw = { s: sw, t: 0, dur: sw.duration, style: sw.style, fail, failed: fail }
     // el impulso lanza: el vuelo avanza ~1.8 veces más rápido que rodando (entre un tercio y toda la duración nominal); el laberinto va 1.5 veces más lento
-    const roll = ((sw.uLand - sw.u) * laneLength(s, sw.from)) / Math.max(1, b.speed * sw.boost)
+    const roll = ((sw.uLand - sw.u) * laneLength(s, sw.from)) / Math.max(1, b.speed)
     const dur = sw.via === 'laberinto' ? clamp(roll * 1.5, 0.6 * sw.duration, sw.duration) : clamp(roll / 2.5, 0.35 * sw.duration, sw.duration)
     b.flight = { sw, t: 0, dur, from: b.lane, to: sw.to, failed: fail }
     b.airborne = true; b.vy = 0; b.lat = 0; b.latV = 0
-    b.speed *= sw.boost
     b.mechs[sw.kind] = (b.mechs[sw.kind] || 0) + 1
     if (b.plan) b.plan.carril = `${sw.emoji} ${sw.name}`
     if (!b.thought || b.thought.until < this.t) this.say(b, 'carril', { m: sw.name })
@@ -994,10 +1003,10 @@ export class Sim {
     const L = b.way; const node = this.world.nodes[L.to]
     // inactividad: una llegada sin decisión usada ni pendiente cuenta; a la tercera pierde el control
     if (b.ctrl) {
-      if (b.viajeDecidido || Object.keys(b.dec).length > 0) b.sinDecidir = 0
+      if (b.viajeDecidido || b.ritmoDecidido || Object.keys(b.dec).some(k => k !== 'ritmo')) b.sinDecidir = 0
       else if (++b.sinDecidir >= MAX_SIN_DECIDIR) this.dejar(b.id, b.ctrl, 'inactivo')
     }
-    b.viajeDecidido = false; b.rutaFija = null; b.carrilFijo = null
+    b.viajeDecidido = false; b.ritmoDecidido = false; b.rutaFija = null; b.carrilFijo = null
     b.node = L.to; b.vert = node.portTo[L.from].in
     b.visited = [L.to, ...b.visited].slice(0, 3)
     b.speed = 0; b.roll = b.off = b.rail = 0

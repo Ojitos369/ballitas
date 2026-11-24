@@ -75,7 +75,7 @@ export function opcionesDe(s, b) {
       lat: carrilLat(c),
       evento: sw ? { kind: sw.kind, name: sw.name, emoji: sw.emoji, style: sw.style, segName: segSw?.name || '', segEmoji: segSw?.emoji || '', u: sw.u, reward: { ...sw.reward }, fail: sw.fail, risk: sw.risk } : null,
       probFallo: sw ? Math.max(0, Math.min(1, sw.fail * (1.25 - valentia * 0.5))) : 0,
-      penalizacion: sw ? { velPct: 30, puntos: +(1 + 3 * sw.risk).toFixed(1) } : null,
+      penalizacion: sw ? { puntos: +(1 + 3 * sw.risk).toFixed(1) } : null,
       rutaBase: rutaRef ? {
         wayIdx: rutaRef.way.idx, r: rutaRef.r, name: rutaRef.name, themeName: rutaRef.way.theme?.name || '', // route.way es el objeto del sentido
         toName: world.nodes[rutaRef.way.to]?.name || '', esElegida,

@@ -1,4 +1,4 @@
-import { Sim, nombreUnico, MAX_SIN_DECIDIR, MAX_FILA, MAX_NOMBRE } from '../sim.js'
+import { Sim, nombreUnico, MAX_SIN_DECIDIR, MAX_FILA, MAX_NOMBRE, V_MIN, V_MAX, V_VACIO_K } from '../sim.js'
 import { iniciarBack } from '../api.js'
 import { opcionesDe } from './opciones.js'
 
@@ -28,7 +28,7 @@ export function crearLocal({ semilla = 369, registrarBack = true } = {}) {
   Object.defineProperty(mundo, 'fila', { get: () => sim.fila.map((f) => ({ nombre: f.nombre, de: f.espectador, t: f.t, mia: f.espectador === YO })) })
   return Object.assign(mundo, {
     modo: 'local', estado: 'sin_servidor', yo: { corto: YO }, espectadores: 1,
-    reglas: { maxSinDecidir: MAX_SIN_DECIDIR, maxFila: MAX_FILA, maxNombre: MAX_NOMBRE }, puede: { velocidad: true },
+    reglas: { maxSinDecidir: MAX_SIN_DECIDIR, maxFila: MAX_FILA, maxNombre: MAX_NOMBRE, vel: { min: V_MIN, max: V_MAX, vacioK: V_VACIO_K } }, puede: { velocidad: true },
     tick(dt) {
       sim.tick(dt)
       if (sim.t - tAuto >= 1) { tAuto = sim.t; for (const b of sim.ballitas) if (b.ctrl) marcar(b) }

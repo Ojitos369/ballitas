@@ -946,3 +946,14 @@ body:has(.pov-panel) .ctrl-hub {
     padding: 9px 10px;
   }
 }
+
+
+.vel-control { display:flex; align-items:center; gap:.65rem; padding:.55rem .8rem; border:1px solid #ffffff20; border-radius:12px; background:#111a2b; color:#dce8ff; }
+.vel-titulo { font-weight:700; }
+.vel-lectura { min-width:5.5rem; font-variant-numeric:tabular-nums; color:#91dcff; }
+.vel-slider { flex:1; min-width:80px; accent-color:#75d9ff; }
+.vel-extremos { white-space:nowrap; font-size:.78rem; color:#9fb0ca; }
+.vel-auto { border:1px solid #71839e; border-radius:8px; padding:.35rem .7rem; color:#dce8ff; background:#202c41; cursor:pointer; }
+.vel-auto.activo { border-color:#73d9a1; color:#9df0be; }
+.vel-auto:disabled,.vel-slider:disabled { opacity:.45; cursor:not-allowed; }
+@media(max-width:640px) { .vel-control { flex-wrap:wrap; } .vel-slider { order:4; flex-basis:100%; } }

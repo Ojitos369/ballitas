@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Sim, POP, TIME_SCALE, TRAVEL_SLOW, MAX_SIN_DECIDIR, MAX_FILA, MAX_NOMBRE, MIN_SALIDAS, RUTAS_FRAC_MIN, RUTAS_FRAC_MAX, T_SIN_USO, T_APARECE } from './sim.js'
+import { Sim, POP, TIME_SCALE, TRAVEL_SLOW, MAX_SIN_DECIDIR, MAX_FILA, MAX_NOMBRE, MIN_SALIDAS, RUTAS_FRAC_MIN, RUTAS_FRAC_MAX, T_SIN_USO, T_APARECE, V_MIN, V_MAX, V_VACIO_K, esVacio } from './sim.js'
 import { voice } from './personality.js'
 import { actualizarDialogoVivo, elegirDialogo, obtenerGlobo } from './dialogos.js'
 import {
@@ -815,4 +815,22 @@ test('rutas dinámicas: solo se deciden rutas activas y una decisión que queda 
   while (a.phase !== 'at') { mantener(sim); sim.tick(1 / 30) }
   while (a.phase === 'at') { mantener(sim); sim.tick(1 / 30) }
   assert.equal(avisos.length, 1); assert.equal(a.plan.aviso, undefined)
+})
+
+
+test('ritmo controlado: m?nimos/m?ximos acotados, auto y aceleraci?n suave', () => {
+  assert.ok(V_MIN > 0 && Math.abs(V_MIN / V_MAX - 0.4) < 1e-9 && V_VACIO_K > 1)
+  assert.equal(esVacio({ air: true }), true); assert.equal(esVacio({ air: false }), false)
+  const s = new Sim({ seed: 369, rng: mulberry32(369), rutas: false }); const b = s.ballitas[0]
+  assert.equal(s.tomar(b.id, 'ritmo').ok, true)
+  for (let i = 0; i < 30000 && (b.phase !== 'travel' || esVacio(b.seg)); i++) s.tick(0.01)
+  assert.equal(b.phase, 'travel'); assert.equal(esVacio(b.seg), false)
+  for (const [r, v] of [[0, V_MIN], [1, V_MAX]]) {
+    const antes = b.speed; assert.equal(s.decidir(b.id, 'ritmo', { ritmo: r }).ok, true)
+    for (let i = 0; i < 300; i++) s.tick(0.01)
+    assert.ok(Math.abs(b.speed - v) <= v * 0.03, `consigna ${r}: ${b.speed} frente a ${v}`)
+    assert.ok(Math.abs(b.speed - antes) <= V_MAX * 0.15 * 3.1, 'rampa ?15 % de V_MAX/s')
+  }
+  assert.equal(s.decidir(b.id, 'ritmo', { ritmo: null }).ok, true); assert.equal(b.ritmo, null)
+  assert.equal(s.decidir(b.id, 'ritmo', { ritmo: 1.1 }).error, 'ritmo')
 })

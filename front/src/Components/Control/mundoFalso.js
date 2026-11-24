@@ -1,5 +1,5 @@
 // Implementación en memoria del contrato 2.4 (`mundo`) sobre Sim + SimMundo para probar P3 sin P1 ni P2.
-import { Sim, TRAVEL_SLOW, nombreUnico } from '../../Core/sim.js'
+import { Sim, TRAVEL_SLOW, V_MIN, V_MAX, V_VACIO_K, esVacio, nombreUnico } from '../../Core/sim.js'
 import { CARRILES, KINDS, TRACK_K, carrilLat } from '../../Core/world.js'
 
 // Constantes de sim.js (no exportadas en main antes de P1) para calcular previsiones según 3.5.
@@ -7,7 +7,6 @@ const DRAIN_E = 0.22
 const DRAIN_P = 0.25
 const TRAVEL_E_LEN = 0.0055 / TRACK_K
 const PPS_K = 0.35 / 2.5
-const TUBE_SPEED_K = 2.4
 
 const MAX_SIN_DECIDIR = 3
 const MAX_FILA = 30
@@ -40,8 +39,8 @@ function hashCorto(str) {
 
 export function previsionRuta(sim, b, way, route) {
   const obs = route.segments.slice(1, -1)
-  const velMedia = obs.reduce((s, o) => s + (o.speedK ?? 1), 0) / Math.max(1, obs.length)
-  const eta = route.length / (sim.cruise(b) * TUBE_SPEED_K * velMedia + 8 * TRACK_K)
+  const velMedia = obs.reduce((sum, seg) => sum + (esVacio(seg) ? V_MAX * V_VACIO_K : V_MIN + (V_MAX - V_MIN) * (b.ctrl && b.ritmo != null ? b.ritmo : sim.autoRitmo(b, seg))), 0) / Math.max(1, obs.length)
+  const eta = route.length / velMedia
   const dE = -(eta * DRAIN_E + route.length * TRAVEL_E_LEN * way.theme.ecost)
   const dP = eta * (way.theme.pps * PPS_K - DRAIN_P)
   const duracion = eta / TRAVEL_SLOW
@@ -557,7 +556,7 @@ export function crearMundoFalso({ semilla = 369, conRelleno = true } = {}) {
       }))
     },
     espectadores: conRelleno ? 3 : 1,
-    reglas: { maxSinDecidir: MAX_SIN_DECIDIR, maxFila: MAX_FILA, maxNombre: MAX_NOMBRE },
+    reglas: { maxSinDecidir: MAX_SIN_DECIDIR, maxFila: MAX_FILA, maxNombre: MAX_NOMBRE, vel: { min: V_MIN, max: V_MAX, vacioK: V_VACIO_K } },
     puede: { velocidad: true },
 
     nombreSugerido() {
