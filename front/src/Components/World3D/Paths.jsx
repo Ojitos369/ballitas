@@ -20,6 +20,7 @@ import { criaturasWarmup } from './vida/criaturas.jsx'
 import { anilloCoreWarmup } from './vida/anillos.jsx'
 import { registrarMundo } from './colisionObjetos.js'
 import Ecosistema, { ecoMaterial, withObjLight } from './Ecosistema.jsx'
+import { useEscalonado } from './arranque.js'
 
 const TAU = Math.PI * 2
 const X = new THREE.Vector3(1, 0, 0)
@@ -1497,7 +1498,9 @@ function selectTopIds(list, maxCount) {
   return out
 }
 
-export default function Paths({ world, sim = null, focusWay = null, prefetchWays = null, worldRadius = 110, forceFocusDetail = false, cameraOnBall = false, onPickWay }) {
+export default function Paths({ world, sim = null, focusWay = null, prefetchWays = null, worldRadius = 110, forceFocusDetail = false, cameraOnBall = false, onPickWay, onListo }) {
+  const kWays = useEscalonado(world.ways.length, onListo) // arranque: un camino más por cuadro; puertas y calentado al final
+  const arrancado = kWays >= world.ways.length
   useMemo(() => registrarMundo(world), [world]) // los objetos procedurales de cada camino consultan sus colisiones por el mundo
   const wayMetas = useMemo(() => world.ways.map((w) => {
     const pts = []
@@ -1781,7 +1784,7 @@ export default function Paths({ world, sim = null, focusWay = null, prefetchWays
 
   return (
     <>
-      {world.ways.map((w) => rutas.has(w.idx) && (
+      {world.ways.map((w, i) => i < kWays && rutas.has(w.idx) && (
         <group
           key={w.idx}
           ref={(g) => {
@@ -1804,8 +1807,8 @@ export default function Paths({ world, sim = null, focusWay = null, prefetchWays
         />
         </group>
       ))}
-      <Puertas world={world} />
-      <Precalentar />
+      {arrancado && <Puertas world={world} />}
+      {arrancado && <Precalentar />}
       {world.circuits.map((c) => {
         const isFocusedCircuit = focusWay == null || c.ways.some((w) => w.idx === focusWay)
         if (cameraOnBall && !isFocusedCircuit) return null

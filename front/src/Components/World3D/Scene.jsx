@@ -18,6 +18,8 @@ import Paths from './Paths.jsx'
 import Ballita from './Ballita.jsx'
 import PovPanel from '../Panels/PovPanel.jsx'
 import { StatsProbe } from './StatsOverlay.jsx'
+import { useEscalonado } from './arranque.js'
+import { avanceCarga, terminarCarga } from '../Panels/Carga.jsx'
 import { VistaCamino, useSuperficie, cerrarSuperficie } from './Vistas.jsx'
 import Superficie from './mundos/Superficie.jsx'
 import InstanceCuller from './InstanceCuller.jsx'
@@ -2009,7 +2011,31 @@ function PostFX({ dofOn, selected, highQuality }) {
   )
 }
 
+// Arranque por etapas: cada una se monta cuando la anterior ya dibujó; dentro de cada etapa, una unidad por cuadro
+// (arranque.js). Así el primer cuadro sale con el fondo y la escena aparece por partes, sin un cuadro de segundos.
+const ETAPAS = [
+  ['Encendiendo las estrellas…', 0.68], ['Formando los planetas…', 0.74], ['Tendiendo los caminos…', 0.82],
+  ['Soltando a las ballitas…', 0.9], ['Puliendo los detalles…', 0.96],
+]
+// Pasa a la siguiente etapa tras `cuadros` cuadros dibujados con la actual montada.
+function TrasCuadros({ cuadros = 2, onListo }) {
+  const n = useRef(0)
+  const hecho = useRef(false)
+  useFrame(() => { if (!hecho.current && ++n.current >= cuadros) { hecho.current = true; onListo() } })
+  return null
+}
+function Escalonar({ n, onListo, children }) {
+  return children(useEscalonado(n, onListo))
+}
+
 export default function Scene({ sim, ballitas, speed, selected, follow, pov = false, cine = false, showStats = false, onStatsSample, onSelect, onExitPov, vista = 'mapa', activeWay = null, routeIndex = 0, seek = null, caminoSpeed = 0.05, caminoPaused = false, progressRef, onSelectWay }) {
+  const [etapa, setEtapa] = useState(0)
+  const pasos = useMemo(() => ETAPAS.map((_, i) => () => setEtapa((e) => (e === i ? i + 1 : e))).concat(() => {}), [])
+  useEffect(() => {
+    ;(window.__etapas ??= []).push([etapa, Math.round(performance.now())]) // para la sonda de arranque
+    if (etapa < ETAPAS.length) avanceCarga(ETAPAS[etapa][0], ETAPAS[etapa][1], true)
+    else terminarCarga()
+  }, [etapa])
   const supIdx = useSuperficie()
   const supOn = supIdx != null && Boolean(sim.world.nodes[supIdx])
   const mundo = useMemo(() => medirMundo(sim.world.nodes), [sim])
@@ -2339,12 +2365,13 @@ export default function Scene({ sim, ballitas, speed, selected, follow, pov = fa
       </Environment>
 
       <SimDriver sim={sim} speed={speed} />
+      {etapa === 0 && <TrasCuadros onListo={pasos[0]} />}
       <group visible={!supOn}>
-      <Nodes world={sim.world} />
-      <Paths world={sim.world} sim={sim} focusWay={focusedWay} prefetchWays={prefetchWays} worldRadius={r} forceFocusDetail={forceFocusDetail} cameraOnBall={cameraOnBall} onPickWay={vista === 'mapa' ? onSelectWay : undefined} />
+      {etapa >= 1 && <Nodes world={sim.world} onListo={pasos[1]} />}
+      {etapa >= 2 && <Paths world={sim.world} sim={sim} focusWay={focusedWay} prefetchWays={prefetchWays} worldRadius={r} forceFocusDetail={forceFocusDetail} cameraOnBall={cameraOnBall} onPickWay={vista === 'mapa' ? onSelectWay : undefined} onListo={pasos[2]} />}
       {/* Precompilado: las ballitas nacen con pieles nuevas tras el precompilado inicial; sin esto la primera
           vez que entran en cuadro (al acercarse en Camino/Ballita) se esperaba su enlace dentro del cuadro. */}
-      {ballitas.map((b) => (
+      {etapa >= 3 && <Escalonar n={ballitas.length} onListo={pasos[3]}>{(kB) => ballitas.slice(0, kB).map((b) => (
         <Precompilado key={b.id}>
           <NodeLift b={b} world={sim.world}>
           <Ballita
@@ -2359,7 +2386,7 @@ export default function Scene({ sim, ballitas, speed, selected, follow, pov = fa
           />
           </NodeLift>
         </Precompilado>
-      ))}
+      ))}</Escalonar>}
       </group>
       <CameraRig
         mundo={mundo}
@@ -2378,7 +2405,8 @@ export default function Scene({ sim, ballitas, speed, selected, follow, pov = fa
         horizonRef={horizonRef}
         onCanvasReady={handleCanvasReady}
       />
-      <PostFX dofOn={dofOn && ultraQualityFx} selected={selected} highQuality={highQualityFx} />
+      {etapa >= 4 && <PostFX dofOn={dofOn && ultraQualityFx} selected={selected} highQuality={highQualityFx} />}
+      {etapa === 4 && <TrasCuadros cuadros={3} onListo={pasos[4]} />}
       <InstanceCuller active={vista !== 'mapa'} />
       <StatsProbe active={showStats} onSample={onStatsSample} />
       <VistaCamino way={cameraWay} routeIndex={routeIndex} seek={seek} speed={caminoSpeed} paused={caminoPaused} active={caminoOn} progressRef={progressRef} />
